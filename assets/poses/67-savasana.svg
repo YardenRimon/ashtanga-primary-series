@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 156 464 310" width="640" height="480" role="img">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#FBF8F2"/>
+      <stop offset="100%" stop-color="#EFE7DA"/>
+    </radialGradient>
+    <linearGradient id="mat" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#BA6343"/>
+      <stop offset="50%" stop-color="#C46D4B"/>
+      <stop offset="100%" stop-color="#B55E3E"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <!-- Subtle Mysore studio sun arc -->
+  <circle cx="320" cy="245" r="168" fill="none" stroke="#C46D4B" stroke-width="1" opacity="0.09"/>
+  <circle cx="320" cy="245" r="130" fill="none" stroke="#223A56" stroke-width="0.8" opacity="0.06"/>
+  <!-- Terracotta yoga mat -->
+  <polygon points="84,392 556,392 576,418 64,418" fill="url(#mat)" stroke="#1C2430" stroke-width="1.3" opacity="0.92"/>
+  <polygon points="64,418 576,418 576,424 64,424" fill="#9D4E31" stroke="#1C2430" stroke-width="1.1"/>
+  <!-- Contact shadow -->
+  <ellipse cx="320" cy="404" rx="185" ry="9" fill="rgba(62, 42, 28, 0.14)"/>
+  
+  <path d="M 222.8 392.4 Q 245.8 388.9 268.6 385.0 A 5.0 5.0 0 0 1 267.4 375.0 Q 244.2 377.1 221.2 379.6 A 6.5 6.5 0 0 1 222.8 392.4 Z" fill="#C89B7E" stroke="#1C2430" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M 268.0 384.9 Q 292.0 384.4 316.0 383.5 A 3.5 3.5 0 0 1 316.0 376.5 Q 292.0 375.6 268.0 375.1 A 4.9 4.9 0 0 1 268.0 384.9 Z" fill="#C89B7E" stroke="#1C2430" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M 316.0 383.8 Q 324.0 383.4 332.0 382.8 A 2.8 2.8 0 0 1 332.0 377.2 Q 324.0 376.6 316.0 376.2 A 3.8 3.8 0 0 1 316.0 383.8 Z" fill="#C89B7E" stroke="#1C2430" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M 318.5 399.5 Q 363.4 395.9 408.3 391.5 A 7.5 7.5 0 0 1 407.7 376.5 Q 362.6 376.1 317.5 376.5 A 11.5 11.5 0 0 1 318.5 399.5 Z" fill="#395270" stroke="#1C2430" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 408.0 391.2 Q 450.0 390.1 492.0 388.4 A 4.4 4.4 0 0 1 492.0 379.6 Q 450.0 377.9 408.0 376.8 A 7.2 7.2 0 0 1 408.0 391.2 Z" fill="#395270" stroke="#1C2430" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 495.6 387.1 Q 502.1 378.7 508.4 370.1 A 3.2 3.2 0 0 1 503.6 365.9 Q 495.9 373.3 488.4 380.9 A 4.8 4.8 0 0 1 495.6 387.1 Z" fill="#C89B7E" stroke="#1C2430" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M 222.0 380.0 Q 212.5 380.1 203.0 380.8 A 5.2 5.2 0 0 1 203.0 391.2 Q 212.5 391.9 222.0 392.0 A 6.0 6.0 0 0 1 222.0 380.0 Z" fill="#E4B89A" stroke="#1C2430" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M 318.3 375.0 Q 270.2 375.3 222.3 370.5 A 15.5 15.5 0 0 1 221.7 401.5 Q 269.8 398.7 317.7 401.0 A 13.0 13.0 0 0 1 318.3 375.0 Z" fill="#2B4A6B" stroke="#1C2430" stroke-width="1.6" stroke-linejoin="round"/>
+<g transform="translate(184.0,386.0) rotate(-86.0)">
+<circle cx="-14.7" cy="-7.7" r="6.2" fill="#2B2625" stroke="#1C2430" stroke-width="1.3"/>
+<ellipse cx="0" cy="0" rx="14.7" ry="16.0" fill="#E4B89A" stroke="#1C2430" stroke-width="1.5"/>
+<path d="M 4.0 -15.4 A 15.4 16.3 0 0 0 -13.8 5.6 Q -3.2 -2.4 4.0 -15.4 Z" fill="#2B2625" stroke="#1C2430" stroke-width="1.1"/>
+</g>
+<path d="M 317.5 399.5 Q 364.6 399.9 411.7 399.5 A 7.5 7.5 0 0 1 412.3 384.5 Q 365.4 380.1 318.5 376.5 A 11.5 11.5 0 0 1 317.5 399.5 Z" fill="#223A56" stroke="#1C2430" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 412.0 399.2 Q 455.0 398.1 498.0 396.4 A 4.4 4.4 0 0 1 498.0 387.6 Q 455.0 385.9 412.0 384.8 A 7.2 7.2 0 0 1 412.0 399.2 Z" fill="#223A56" stroke="#1C2430" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 501.4 395.4 Q 507.9 387.9 514.3 380.3 A 3.2 3.2 0 0 1 509.7 375.7 Q 502.1 382.1 494.6 388.6 A 4.8 4.8 0 0 1 501.4 395.4 Z" fill="#E4B89A" stroke="#1C2430" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M 220.5 392.3 Q 246.7 397.8 272.9 402.9 A 5.0 5.0 0 0 1 275.1 393.1 Q 249.3 386.2 223.5 379.7 A 6.5 6.5 0 0 1 220.5 392.3 Z" fill="#E4B89A" stroke="#1C2430" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M 274.0 402.9 Q 299.0 402.4 324.0 401.5 A 3.5 3.5 0 0 1 324.0 394.5 Q 299.0 393.6 274.0 393.1 A 4.9 4.9 0 0 1 274.0 402.9 Z" fill="#E4B89A" stroke="#1C2430" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M 324.0 401.8 Q 332.0 401.4 340.0 400.8 A 2.8 2.8 0 0 1 340.0 395.2 Q 332.0 394.6 324.0 394.2 A 3.8 3.8 0 0 1 324.0 401.8 Z" fill="#E4B89A" stroke="#1C2430" stroke-width="1.2" stroke-linejoin="round"/>
+  
+</svg>

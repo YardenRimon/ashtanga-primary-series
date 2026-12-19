@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>אשטנגה יוגה – מגדיר ולמידת הסדרה הראשונה (יוגה צ׳יקיטסה)</title>
+  <meta name="description" content="מגדיר אינטראקטיבי בעברית לסדרה הראשונה של אשטנגה יוגה (Yoga Chikitsa): 67 תנוחות ווריאציות לפי הסדר המסורתי, שמות בסנסקריט, משמעות, כרטיסיות לימוד, חידון רב־ברירה ותרגול סדר הרצף.">
+  <meta name="theme-color" content="#FAF7F1">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">דלג לתוכן הראשי</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="?tab=guide" class="brand-link" id="brand-home" aria-label="חזרה למגדיר הסדרה הראשונה">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+              <circle cx="18" cy="18" r="16.5" stroke="currentColor" stroke-width="1.4" opacity="0.35"/>
+              <path d="M18 7.5C15 12.2 13.5 16.5 18 22.5C22.5 16.5 21 12.2 18 7.5Z" fill="currentColor" opacity="0.9"/>
+              <path d="M18 22.5C13.2 21.5 9.8 18.2 8.5 13.5C12.8 14.2 16 17 18 22.5Z" fill="currentColor" opacity="0.6"/>
+              <path d="M18 22.5C22.8 21.5 26.2 18.2 27.5 13.5C23.2 14.2 20 17 18 22.5Z" fill="currentColor" opacity="0.6"/>
+              <path d="M11.5 25.5H24.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">אשטנגה · הסדרה הראשונה</span>
+            <span class="brand-subtitle">יוגה צ׳יקיטסה — מגדיר, כרטיסיות וחידון רצף</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="mode-nav" aria-label="מצבי למידה">
+        <button type="button" class="mode-tab is-active" data-tab="guide" aria-current="page">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>מגדיר ורצף</span>
+        </button>
+        <button type="button" class="mode-tab" data-tab="flashcards">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+          <span>כרטיסיות</span>
+        </button>
+        <button type="button" class="mode-tab" data-tab="quiz">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+          <span>חידון</span>
+        </button>
+        <button type="button" class="mode-tab" data-tab="sequence">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>סדר הרצף</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="progress-pill" id="open-progress-btn" aria-label="פירוט התקדמות הלמידה">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span id="header-mastery-text">0/67 נשלטות</span>
+        </button>
+        <button type="button" class="icon-btn" id="copy-link-btn" title="העתק קישור ישיר" aria-label="העתק קישור ישיר">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" title="החלף מצב בהיר / כהה" aria-label="החלף מצב תצוגה">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-container">
+    <!-- ==================== TAB 1: GUIDE & SEQUENCE ==================== -->
+    <section id="view-guide" class="view-panel is-active" aria-label="מגדיר ורצף הסדרה הראשונה">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">Yoga Chikitsa • יוגה צ׳יקיטסה</span>
+          <h1 class="hero-title">הסדרה הראשונה של אשטנגה יוגה</h1>
+          <p class="hero-lead">
+            מגדיר מקיף ומדויק לכל 67 התנוחות והווריאציות לפי הסדר המסורתי של מייסור — עם שמות בעברית ובסנסקריט, משמעות השם, המחשה ויזואלית ומעבר ברצף.
+          </p>
+        </div>
+        <div class="hero-cta-row">
+          <button type="button" class="btn btn-primary" data-jump-tab="flashcards">התחל תרגול בכרטיסיות</button>
+          <button type="button" class="btn btn-secondary" data-jump-tab="quiz">בחן את עצמך בחידון</button>
+          <button type="button" class="btn btn-ghost" data-jump-tab="sequence">תרגל סדר רצף</button>
+        </div>
+        <div class="stage-journey" id="stage-journey" aria-label="שלבי הסדרה והתקדמות"></div>
+      </div>
+
+      <div class="toolbar-panel">
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="guide-search" placeholder="חפש תנוחה בעברית, סנסקריט או משמעות (למשל: מריצ׳יאסאנה, משולש, לוטוס...)" autocomplete="off">
+          <button type="button" class="search-clear" id="guide-search-clear" aria-label="נקה חיפוש" hidden>×</button>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="pill-group" id="guide-stage-filters" role="group" aria-label="סינון לפי שלב בסדרה"></div>
+          <div class="toolbar-right-controls">
+            <select id="guide-mastery-filter" class="select-pill" aria-label="סינון לפי מצב שליטה">
+              <option value="all">כל מצבי השליטה</option>
+              <option value="unmastered">דורשות תרגול</option>
+              <option value="mastered">נשלטות בלבד</option>
+            </select>
+            <div class="view-toggle" role="group" aria-label="אופן תצוגה">
+              <button type="button" class="view-toggle-btn is-active" data-layout="grid" title="תצוגת כרטיסים" aria-pressed="true">כרטיסים</button>
+              <button type="button" class="view-toggle-btn" data-layout="timeline" title="תצוגת ציר רצף" aria-pressed="false">ציר רצף</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-meta" id="guide-results-meta" aria-live="polite"></div>
+      <div id="guide-content"></div>
+
+      <section class="credits-box" aria-label="מקורות וייחוס תמונות">
+        <h2>מקורות מקצועיים וייחוס המחשות</h2>
+        <div class="credits-grid" id="sources-grid"></div>
+        <p class="credits-note">
+          <strong>ייחוס תמונות ואיורים:</strong> בכל תנוחה שבה מוצג צילום אמת מ-Wikimedia Commons מופיעים במפורש שם הצלם/ת, סוג הרישיון הפתוח (CC BY / CC BY-SA / CC0) וקישור ישיר לדף הקובץ המקורי. לווריאציות ספציפיות בסדרה הראשונה שאינן מכוסות בצילום פתוח מדויק (כגון וריאציות A–D של פראסאריטה, ג׳אנו שירשאסאנה ומריצ׳יאסאנה) מוצג איור אנטומי וקטורי (SVG) שנוצר במיוחד למגדיר זה.
+          <button type="button" class="inline-link-btn" id="open-attributions-btn">צפה בטבלת הייחוס המלאה</button>
+        </p>
+      </section>
+    </section>
+
+    <!-- ==================== TAB 2: FLASHCARDS ==================== -->
+    <section id="view-flashcards" class="view-panel" aria-label="מצב כרטיסיות לימוד" hidden>
+      <div class="mode-header-bar">
+        <div>
+          <h1 class="mode-title">כרטיסיות לימוד</h1>
+          <p class="mode-desc">תרגלו זיהוי תנוחות, שמות בסנסקריט, משמעות ומעברים ברצף — לפי סדר הסדרה או בערבוב.</p>
+        </div>
+      </div>
+
+      <div class="toolbar-panel fc-controls">
+        <div class="control-row">
+          <div class="pill-group" id="fc-stage-filters" role="group" aria-label="שלב לכרטיסיות"></div>
+          <div class="pill-group" id="fc-mastery-filters" role="group" aria-label="מצב שליטה לכרטיסיות"></div>
+        </div>
+        <div class="control-row control-row-secondary">
+          <div class="pill-group" id="fc-prompt-modes" role="group" aria-label="סוג האתגר בצד הקדמי">
+            <button type="button" class="pill-btn is-active" data-fc-mode="visual">תמונה ← שם ורצף</button>
+            <button type="button" class="pill-btn" data-fc-mode="sanskrit">סנסקריט ← תנוחה</button>
+            <button type="button" class="pill-btn" data-fc-mode="next">מה בא אחרי?</button>
+          </div>
+          <div class="fc-order-group">
+            <button type="button" class="pill-btn is-active" id="fc-order-seq" title="לימוד לפי הסדר המסורתי">לפי הרצף</button>
+            <button type="button" class="pill-btn" id="fc-order-shuffle" title="ערבב את הכרטיסיות">ערבב</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-stage-wrap">
+        <div class="fc-progress-row">
+          <span id="fc-counter" class="counter-label">1 / 67</span>
+          <div class="linear-bar" aria-hidden="true"><div class="linear-bar-fill" id="fc-progress-fill"></div></div>
+          <span class="kbd-hint">רווח להפיכה • חיצים למעבר</span>
+        </div>
+
+        <div id="fc-empty" class="empty-state" hidden>
+          <p>אין כרטיסיות בסינון הנוכחי.</p>
+          <button type="button" class="btn btn-primary" id="fc-reset-filters">הצג את כל הכרטיסיות</button>
+        </div>
+
+        <article class="fc-card" id="fc-card" tabindex="0" aria-label="כרטיסיית לימוד">
+          <div id="fc-front" class="fc-face fc-front"></div>
+          <div id="fc-back" class="fc-face fc-back" hidden></div>
+        </article>
+
+        <div class="fc-nav-row">
+          <button type="button" class="btn btn-secondary" id="fc-prev-btn">→ הקודמת</button>
+          <button type="button" class="btn btn-ghost" id="fc-open-detail-btn">פרטים מלאים</button>
+          <button type="button" class="btn btn-secondary" id="fc-next-btn">הבאה ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: QUIZ ==================== -->
+    <section id="view-quiz" class="view-panel" aria-label="חידון רב־ברירה" hidden>
+      <div class="mode-header-bar">
+        <div>
+          <h1 class="mode-title">חידון רב־ברירה</h1>
+          <p class="mode-desc">בחנו זיהוי מאיור/צילום, מה מגיע מיד אחרי ברצף, ומשמעות השמות בסנסקריט.</p>
+        </div>
+      </div>
+
+      <div class="toolbar-panel quiz-setup-bar">
+        <div class="control-row">
+          <div class="pill-group" id="quiz-stage-filters" role="group" aria-label="שלב לחידון"></div>
+          <div class="pill-group" id="quiz-type-filters" role="group" aria-label="סוג שאלות">
+            <button type="button" class="pill-btn is-active" data-qtype="mixed">מעורב</button>
+            <button type="button" class="pill-btn" data-qtype="visual">זיהוי תנוחה</button>
+            <button type="button" class="pill-btn" data-qtype="next">מה בא אחרי?</button>
+            <button type="button" class="pill-btn" data-qtype="meaning">משמעות בסנסקריט</button>
+          </div>
+        </div>
+        <div class="control-row control-row-secondary">
+          <div class="quiz-options-group">
+            <label class="inline-select-label">
+              <span>אורך סיבוב:</span>
+              <select id="quiz-length-select" class="select-pill">
+                <option value="10" selected>10 שאלות</option>
+                <option value="20">20 שאלות</option>
+                <option value="all">כל השלב</option>
+              </select>
+            </label>
+            <button type="button" class="pill-btn" id="quiz-timer-toggle" aria-pressed="false">מצב מהיר (8 שנ׳): כבוי</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="quiz-restart-btn">סיבוב חדש</button>
+        </div>
+      </div>
+
+      <div id="quiz-active">
+        <div class="quiz-status-row">
+          <div class="quiz-metrics">
+            <span id="quiz-progress-text">שאלה 1 מתוך 10</span>
+            <span class="metric-sep">•</span>
+            <span id="quiz-score-text">ניקוד: 0</span>
+            <span class="metric-sep">•</span>
+            <span id="quiz-streak-text">רצף: 0</span>
+          </div>
+          <span class="kbd-hint">מקשים 1–4 לבחירה • Enter להמשך</span>
+        </div>
+        <div class="timer-track" id="quiz-timer-track" hidden>
+          <div class="timer-fill" id="quiz-timer-fill"></div>
+        </div>
+
+        <div class="quiz-board" id="quiz-board"></div>
+        <div id="quiz-feedback" class="quiz-feedback" aria-live="polite" hidden></div>
+      </div>
+
+      <div id="quiz-summary" class="quiz-summary" hidden></div>
+    </section>
+
+    <!-- ==================== TAB 4: SEQUENCE BUILDER ==================== -->
+    <section id="view-sequence" class="view-panel" aria-label="תרגול סדר הרצף" hidden>
+      <div class="mode-header-bar">
+        <div>
+          <h1 class="mode-title">תרגול סדר הרצף</h1>
+          <p class="mode-desc">סדרו חמישיית תנוחות עוקבות מהסדרה הראשונה בדיוק לפי הסדר המסורתי.</p>
+        </div>
+      </div>
+
+      <div class="toolbar-panel seq-controls">
+        <div class="control-row">
+          <div class="pill-group" id="seq-stage-filters" role="group" aria-label="שלב לתרגול רצף"></div>
+          <div class="seq-right-controls">
+            <button type="button" class="pill-btn" id="seq-hide-images-toggle" aria-pressed="false">מצב מתקדם (שמות בלבד)</button>
+            <span class="seq-score-pill" id="seq-score-pill">רצפים נכונים: 0</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="seq-new-challenge-btn">אתגר חדש</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="seq-workspace" id="seq-workspace"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>
+        <strong>אשטנגה יוגה · הסדרה הראשונה (Yoga Chikitsa)</strong> — אפליקציית לימוד פתוחה בעברית.
+        המידע מבוסס על מסורת KPJAYI / מייסור לצורכי לימוד תיאורטי ותרגול זיכרון של הרצף, ואינו מחליף הדרכה של מורה מוסמך/ת.
+      </p>
+      <p class="footer-sub">
+        התקדמות הלמידה נשמרת מקומית בדפדפן שלך בלבד (ללא עוגיות מעקב וללא שרתים חיצוניים).
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== POSE DETAIL MODAL (Native <dialog>) ==================== -->
+  <dialog id="pose-dialog" class="modal-dialog pose-dialog" aria-labelledby="pose-dialog-title">
+    <div class="dialog-shell" id="pose-dialog-body"></div>
+  </dialog>
+
+  <!-- ==================== PROGRESS & RESET MODAL ==================== -->
+  <dialog id="progress-dialog" class="modal-dialog compact-dialog" aria-labelledby="progress-dialog-title">
+    <div class="dialog-shell" id="progress-dialog-body"></div>
+  </dialog>
+
+  <!-- ==================== FULL IMAGE ATTRIBUTION MODAL ==================== -->
+  <dialog id="attribution-dialog" class="modal-dialog attribution-dialog" aria-labelledby="attribution-dialog-title">
+    <div class="dialog-shell" id="attribution-dialog-body"></div>
+  </dialog>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
