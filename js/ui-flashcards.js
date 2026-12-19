@@ -11,8 +11,8 @@ import {
 export function createFlashcardsController({ state, onProgressChange, onOpenPose }) {
   const ui = {
     stage: 'all',
-    mastery: 'all', // 'all' | 'review' | 'mastered'
-    promptMode: 'visual', // 'visual' | 'sanskrit' | 'next'
+    mastery: 'all',
+    promptMode: 'visual', // 'visual' | 'name' | 'next'
     shuffled: false,
     deck: [],
     idx: 0,
@@ -121,7 +121,6 @@ export function createFlashcardsController({ state, onProgressChange, onOpenPose
     counterEl.textContent = `${ui.idx + 1} / ${ui.deck.length}`;
     fillEl.style.width = `${Math.round(((ui.idx + 1) / ui.deck.length) * 100)}%`;
 
-    // FRONT FACE
     let frontStimulus = '';
     let frontQuestion = '';
     let hintText = '';
@@ -129,41 +128,36 @@ export function createFlashcardsController({ state, onProgressChange, onOpenPose
     if (ui.promptMode === 'visual') {
       frontStimulus = `
         <div class="fc-media-box">
-          <img src="${escapeHtml(pose.media.src)}" alt="תנוחת יוגה לזיהוי" width="600" height="450">
+          <img src="${escapeHtml(pose.image)}" alt="תנוחת אשטנגה לזיהוי" width="600" height="450">
           <span class="pose-num-badge">#${pose.orderLabel}</span>
-          ${pose.variationLabel ? `<span class="pose-var-badge">וריאציה ${escapeHtml(pose.variationLabel)}</span>` : ''}
-          <span class="pose-media-chip">${escapeHtml(pose.media.badgeText)}</span>
+          ${pose.variationLabel ? `<span class="pose-var-badge" dir="ltr">${escapeHtml(pose.variationLabel)}</span>` : ''}
         </div>`;
-      frontQuestion = 'איזו תנוחה זו? נסו לזכור שם בעברית, בסנסקריט, משמעות ומה בא אחריה.';
-      hintText = `שלב: ${pose.stageInfo.name} • משמעות: ${pose.meaningShort}`;
-    } else if (ui.promptMode === 'sanskrit') {
+      frontQuestion = 'איזו תנוחה זו? נסו לזכור את שמה, משמעותה ומה מגיע אחריה ברצף.';
+      hintText = `שלב: ${pose.stageInfo.name} • משמעות: ${pose.hebrewMeaning} (${pose.englishName})`;
+    } else if (ui.promptMode === 'name') {
       frontStimulus = `
         <div class="fc-prompt-banner">
           <span class="stage-badge stage-${pose.stage}" style="margin-block-end:10px">#${pose.orderLabel} • ${escapeHtml(pose.stageInfo.shortName)}</span>
-          <div class="fc-prompt-sanskrit">${escapeHtml(pose.sanskritHe)}</div>
-          <div class="fc-prompt-lat">${escapeHtml(pose.sanskritLat)}</div>
-          <div class="fc-prompt-dev" dir="ltr">${escapeHtml(pose.devanagari)}</div>
+          <div class="fc-prompt-sanskrit" dir="ltr">${escapeHtml(pose.name)}</div>
+          <div class="fc-prompt-lat" dir="ltr">${escapeHtml(pose.englishName)}</div>
         </div>`;
-      frontQuestion = 'דמיינו איך נראית התנוחה, מה משמעות השם ואיזו תנוחה מגיעה אחריה ברצף.';
-      hintText = `שם בעברית: ${pose.hebrewName} • מבט (דרישטי): ${pose.drishti.hebrew}`;
+      frontQuestion = 'דמיינו איך נראה המנח, מה משמעות השם ואיזו תנוחה מגיעה אחריו ברצף.';
+      hintText = `משמעות בעברית: ${pose.hebrewMeaning} • דרישטי: ${pose.drishti.hebrew}`;
     } else {
       frontStimulus = `
         <div class="fc-media-box">
-          <img src="${escapeHtml(pose.media.src)}" alt="${escapeHtml(pose.imageAlt)}" width="600" height="450">
+          <img src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" width="600" height="450">
           <span class="pose-num-badge">#${pose.orderLabel}</span>
-          <span class="pose-media-chip">${escapeHtml(pose.media.badgeText)}</span>
         </div>
         <div style="margin-block-end:12px">
-          <div class="pose-he-name" style="font-size:1.3rem">${escapeHtml(pose.hebrewName)}</div>
-          <div class="pose-sanskrit-row">
-            <span class="pose-sanskrit-he">${escapeHtml(pose.sanskritHe)}</span>
-            <span class="pose-sanskrit-lat">${escapeHtml(pose.sanskritLat)}</span>
-          </div>
+          <div class="pose-primary-name" style="font-size:1.32rem" dir="ltr">${escapeHtml(pose.name)}</div>
+          <div class="pose-english-sub" dir="ltr">${escapeHtml(pose.englishName)}</div>
+          <div style="font-size:0.9rem;color:var(--ink-secondary)">${escapeHtml(pose.hebrewMeaning)}</div>
         </div>`;
       frontQuestion = 'איזו תנוחה מגיעה מיד אחרי תנוחה זו ברצף הסדרה הראשונה?';
       const nextPose = pose.nextId ? POSE_BY_ID[pose.nextId] : null;
       hintText = nextPose
-        ? `שלב התנוחה הבאה: ${nextPose.stageInfo.name} • משמעות השם הבא: ${nextPose.meaningShort}`
+        ? `שלב הבא: ${nextPose.stageInfo.name} • משמעות: ${nextPose.hebrewMeaning} (${nextPose.englishName})`
         : 'זוהי התנוחה האחרונה בסדרה.';
     }
 
@@ -185,7 +179,6 @@ export function createFlashcardsController({ state, onProgressChange, onOpenPose
       </div>
     `;
 
-    // BACK FACE
     const nextPoseObj = pose.nextId ? POSE_BY_ID[pose.nextId] : null;
     const actionBar = (isBottom = false) => `
       <div class="fc-action-bar ${isBottom ? 'fc-action-bar-bottom' : ''}">
@@ -202,9 +195,8 @@ export function createFlashcardsController({ state, onProgressChange, onOpenPose
           <div class="detail-info-label" style="color:var(--accent)">מה בא אחריה ברצף (#${nextPoseObj.orderLabel}):</div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
             <div>
-              <strong style="font-size:1.05rem">${escapeHtml(nextPoseObj.hebrewName)}</strong>
-              <span class="pose-sanskrit-he" style="margin-inline-start:6px">${escapeHtml(nextPoseObj.sanskritHe)}</span>
-              <span class="pose-sanskrit-lat" style="margin-inline-start:4px">${escapeHtml(nextPoseObj.sanskritLat)}</span>
+              <strong style="font-size:1.06rem" dir="ltr">${escapeHtml(nextPoseObj.name)}</strong>
+              <span style="color:var(--ink-secondary);margin-inline-start:6px">${escapeHtml(nextPoseObj.hebrewMeaning)}</span>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-fc-open-pose="${nextPoseObj.id}">צפה בתנוחה הבאה</button>
           </div>
@@ -213,26 +205,22 @@ export function createFlashcardsController({ state, onProgressChange, onOpenPose
 
     backEl.innerHTML = `
       ${actionBar(false)}
-      ${ui.promptMode === 'sanskrit' ? `
+      ${ui.promptMode === 'name' ? `
         <div class="fc-media-box" style="max-height:260px">
-          <img src="${escapeHtml(pose.media.src)}" alt="${escapeHtml(pose.imageAlt)}" width="520" height="390">
-          <span class="pose-media-chip">${escapeHtml(pose.media.badgeText)}</span>
+          <img src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" width="520" height="390">
         </div>` : ''}
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-end:6px">
         <span class="stage-badge stage-${pose.stage}">#${pose.orderLabel} • ${escapeHtml(pose.stageInfo.shortName)}</span>
-        ${pose.variationLabel ? `<span class="stage-badge" style="background:var(--accent-soft);color:var(--accent)">וריאציה ${escapeHtml(pose.variationLabel)}</span>` : ''}
+        ${pose.variationLabel ? `<span class="stage-badge" style="background:var(--accent-soft);color:var(--accent)" dir="ltr">${escapeHtml(pose.variationLabel)}</span>` : ''}
       </div>
-      <h2 class="pose-he-name" style="font-size:1.55rem;margin-block-end:4px">${escapeHtml(pose.hebrewName)}</h2>
-      <div class="pose-sanskrit-row" style="margin-block-end:12px">
-        <span class="pose-sanskrit-he">${escapeHtml(pose.sanskritHe)}</span>
-        <span class="pose-sanskrit-lat">${escapeHtml(pose.sanskritLat)}</span>
-        <span class="pose-sanskrit-lat" style="font-style:normal">${escapeHtml(pose.devanagari)}</span>
-      </div>
+      <h2 class="pose-primary-name" style="font-size:1.55rem;margin-block-end:2px" dir="ltr">${escapeHtml(pose.name)}</h2>
+      <div class="pose-english-sub" style="margin-block-end:12px;font-size:0.95rem" dir="ltr">${escapeHtml(pose.englishName)}</div>
       <div class="etymology-box" style="margin-block-end:12px">
         <div class="etymology-label">משמעות השם</div>
-        <div class="etymology-meaning">${escapeHtml(pose.meaningShort)}</div>
+        <div class="etymology-meaning">${escapeHtml(pose.hebrewMeaning)}</div>
         <div class="etymology-parts">${escapeHtml(pose.etymology)}</div>
       </div>
+      ${pose.vinyasaRole ? `<div class="variation-box" style="margin-block-end:12px;font-size:0.88rem"><strong>בברכות השמש:</strong> ${escapeHtml(pose.vinyasaRole)}</div>` : ''}
       ${pose.variationDiff ? `<div class="variation-box" style="margin-block-end:12px;font-size:0.88rem"><strong>הבחנת הווריאציה:</strong> ${escapeHtml(pose.variationDiff)}</div>` : ''}
       <ul class="detail-cues-list" style="margin-block-end:10px">
         ${pose.visualCues.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
@@ -267,7 +255,6 @@ export function createFlashcardsController({ state, onProgressChange, onOpenPose
     renderCard();
   }
 
-  // Event listeners
   stageFiltersEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-fc-stage]');
     if (!btn) return;
@@ -347,7 +334,6 @@ export function createFlashcardsController({ state, onProgressChange, onOpenPose
       }
       return;
     }
-    // Clicking card surface on front flips it
     if (!ui.flipped && !e.target.closest('button')) {
       flip();
     }
@@ -371,7 +357,6 @@ export function createFlashcardsController({ state, onProgressChange, onOpenPose
       e.preventDefault();
       flip();
     } else if (e.key === 'ArrowLeft') {
-      // In RTL, left arrow = next card
       e.preventDefault();
       step(1);
     } else if (e.key === 'ArrowRight') {

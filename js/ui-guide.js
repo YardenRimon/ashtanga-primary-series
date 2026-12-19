@@ -1,4 +1,4 @@
-import { POSES, STAGES, AUTHORITATIVE_SOURCES, getPosesByStage } from './data/poses.js';
+import { POSES, STAGES, POSE_BY_ID, AUTHORITATIVE_SOURCES, SURYA_FLOWS, getPosesByStage } from './data/poses.js';
 import { isPoseMastered, countMastered, escapeHtml } from './state.js';
 
 export function createGuideController({ state, onOpenPose, onJumpTab }) {
@@ -7,6 +7,7 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
     mastery: 'all',
     query: '',
     layout: 'grid', // 'grid' | 'timeline'
+    suryaTab: 'A',  // 'A' | 'B'
   };
 
   const journeyEl = document.getElementById('stage-journey');
@@ -76,13 +77,12 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
       if (ui.mastery === 'unmastered' && mastered) return false;
       if (!q) return true;
       const haystack = [
-        p.hebrewName,
-        p.sanskritHe,
-        p.sanskritLat,
-        p.devanagari,
-        p.meaningShort,
+        p.name,
+        p.englishName,
+        p.hebrewMeaning,
         p.etymology,
         p.variationLabel || '',
+        p.vinyasaRole || '',
         p.orderLabel,
       ]
         .join(' ')
@@ -91,38 +91,73 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
     });
   }
 
+  function renderSuryaFlowExplorer() {
+    const flow = SURYA_FLOWS[ui.suryaTab];
+    const cardsHtml = flow.steps
+      .map((step) => {
+        const pose = POSE_BY_ID[step.poseId];
+        if (!pose) return '';
+        const isHold = step.breath.includes('5 נשימות');
+        return `
+          <button type="button" class="surya-step-card ${isHold ? 'is-hold' : ''}" data-open-pose="${pose.id}" title="לחצו לפרטי ${escapeHtml(pose.name)}">
+            <div class="surya-step-top">
+              <span class="surya-count-pill">${escapeHtml(step.count)}</span>
+              <span class="surya-breath-tag">${escapeHtml(step.breath)}</span>
+            </div>
+            <div class="surya-thumb-wrap">
+              <img src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" loading="lazy" decoding="async" width="220" height="165">
+            </div>
+            <div class="surya-step-name" dir="ltr">${escapeHtml(pose.name)}</div>
+            <div class="surya-step-en" dir="ltr">${escapeHtml(pose.englishName)}</div>
+            <div class="surya-step-he">${escapeHtml(step.sanskritCount)} • ${escapeHtml(pose.hebrewMeaning)}</div>
+          </button>`;
+      })
+      .join('');
+
+    return `
+      <div class="surya-explorer" aria-label="פירוט שלבי ברכות השמש">
+        <div class="surya-explorer-head">
+          <div>
+            <h3 class="surya-explorer-title" dir="ltr">${escapeHtml(flow.title)}</h3>
+            <p class="surya-explorer-sub">${escapeHtml(flow.subtitle)}</p>
+          </div>
+          <div class="pill-group" role="group" aria-label="בחירת ברכת שמש">
+            <button type="button" class="pill-btn ${ui.suryaTab === 'A' ? 'is-active' : ''}" data-surya-tab="A" dir="ltr">Surya Namaskara A (9)</button>
+            <button type="button" class="pill-btn ${ui.suryaTab === 'B' ? 'is-active' : ''}" data-surya-tab="B" dir="ltr">Surya Namaskara B (17)</button>
+          </div>
+        </div>
+        <div class="surya-strip">${cardsHtml}</div>
+      </div>`;
+  }
+
   function renderPoseCard(pose) {
     const mastered = isPoseMastered(state, pose.id);
     const varChip = pose.variationLabel
-      ? `<span class="pose-var-badge">וריאציה ${escapeHtml(pose.variationLabel)}</span>`
+      ? `<span class="pose-var-badge" dir="ltr">${escapeHtml(pose.variationLabel)}</span>`
       : '';
     const masteredChip = mastered
       ? `<span class="pose-mastered-chip">נשלטת ✓</span>`
       : '';
     const nextFooter = pose.nextId
       ? `<button type="button" class="next-pose-btn" data-open-pose="${pose.nextId}" title="מעבר לתנוחה הבאה ברצף: ${escapeHtml(pose.nextName)}">
-           <span>הבאה ברצף: ${escapeHtml(pose.nextName)} ←</span>
+           <span>הבאה ברצף: <span dir="ltr">${escapeHtml(pose.nextName)}</span> ←</span>
          </button>`
       : `<span class="end-of-series-tag">סיום הסדרה הראשונה ✨</span>`;
 
     return `
       <article class="pose-card ${mastered ? 'is-mastered' : ''}">
-        <button type="button" class="pose-card-media-btn" data-open-pose="${pose.id}" aria-label="פתח פרטים על ${escapeHtml(pose.hebrewName)}">
-          <img class="pose-card-img" src="${escapeHtml(pose.media.src)}" alt="${escapeHtml(pose.imageAlt)}" loading="lazy" decoding="async" width="400" height="300">
+        <button type="button" class="pose-card-media-btn" data-open-pose="${pose.id}" aria-label="פתח פרטים על ${escapeHtml(pose.name)}">
+          <img class="pose-card-img" src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" loading="lazy" decoding="async" width="400" height="300">
           <span class="pose-num-badge">#${pose.orderLabel}</span>
           ${varChip}
           ${masteredChip}
-          <span class="pose-media-chip">${escapeHtml(pose.media.badgeText)}</span>
         </button>
         <div class="pose-card-body">
           <button type="button" class="pose-card-title-btn" data-open-pose="${pose.id}">
-            <h3 class="pose-he-name">${escapeHtml(pose.hebrewName)}</h3>
+            <h3 class="pose-primary-name" dir="ltr">${escapeHtml(pose.name)}</h3>
           </button>
-          <div class="pose-sanskrit-row">
-            <span class="pose-sanskrit-he">${escapeHtml(pose.sanskritHe)}</span>
-            <span class="pose-sanskrit-lat">${escapeHtml(pose.sanskritLat)}</span>
-          </div>
-          <p class="pose-meaning">${escapeHtml(pose.meaningShort)}</p>
+          <div class="pose-english-sub" dir="ltr">${escapeHtml(pose.englishName)}</div>
+          <p class="pose-meaning">${escapeHtml(pose.hebrewMeaning)}</p>
         </div>
         <div class="pose-card-footer">
           ${nextFooter}
@@ -133,18 +168,16 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
   function renderTimelineRow(pose) {
     const mastered = isPoseMastered(state, pose.id);
     const nextText = pose.nextId
-      ? `הבאה: <strong>${escapeHtml(pose.nextName)}</strong>`
+      ? `הבאה: <strong dir="ltr">${escapeHtml(pose.nextName)}</strong>`
       : `סיום הסדרה`;
     return `
       <div class="timeline-item ${mastered ? 'is-mastered' : ''}">
         <div class="timeline-num">#${pose.orderLabel}</div>
-        <img class="timeline-thumb" src="${escapeHtml(pose.media.src)}" alt="${escapeHtml(pose.imageAlt)}" loading="lazy" decoding="async" width="72" height="54">
+        <img class="timeline-thumb" src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" loading="lazy" decoding="async" width="72" height="54">
         <button type="button" class="timeline-main" data-open-pose="${pose.id}">
-          <span class="pose-he-name" style="font-size:1.03rem">${escapeHtml(pose.hebrewName)} ${mastered ? '✓' : ''}</span>
-          <span class="pose-sanskrit-row">
-            <span class="pose-sanskrit-he">${escapeHtml(pose.sanskritHe)}</span>
-            <span class="pose-sanskrit-lat">${escapeHtml(pose.sanskritLat)}</span>
-          </span>
+          <span class="pose-primary-name" style="font-size:1.03rem" dir="ltr">${escapeHtml(pose.name)} ${mastered ? '✓' : ''}</span>
+          <span class="pose-english-sub" dir="ltr">${escapeHtml(pose.englishName)}</span>
+          <span style="font-size:0.82rem;color:var(--ink-secondary)">${escapeHtml(pose.hebrewMeaning)}</span>
         </button>
         <div class="timeline-next">${nextText}</div>
         <div class="timeline-stage-col">
@@ -157,7 +190,7 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
     const filtered = getFilteredPoses();
     resultsMeta.textContent =
       filtered.length === POSES.length
-        ? `מציג את כל ${POSES.length} התנוחות והווריאציות בסדרה הראשונה לפי הסדר המסורתי.`
+        ? `מציג את כל ${POSES.length} המנחים והווריאציות בסדרה הראשונה לפי הסדר המסורתי.`
         : `נמצאו ${filtered.length} תנוחות מתוך ${POSES.length}.`;
 
     if (filtered.length === 0) {
@@ -182,6 +215,10 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
     contentEl.innerHTML = stagesToShow
       .map((stage) => {
         const items = filtered.filter((p) => p.stage === stage.id);
+        const suryaBlock =
+          stage.id === 'opening' && !ui.query.trim() && ui.mastery === 'all'
+            ? renderSuryaFlowExplorer()
+            : '';
         const body =
           ui.layout === 'grid'
             ? `<div class="pose-grid">${items.map(renderPoseCard).join('')}</div>`
@@ -192,11 +229,12 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
               <div class="stage-section-title-group">
                 <span class="stage-badge stage-${stage.id}">שלב ${stage.order}</span>
                 <h2 class="stage-section-title">${escapeHtml(stage.name)}</h2>
-                <span class="stage-section-sanskrit" dir="ltr">${escapeHtml(stage.sanskrit)}</span>
+                <span class="stage-section-sanskrit" dir="ltr">${escapeHtml(stage.englishName)}</span>
               </div>
-              <span class="stage-tile-count">${items.length} תנוחות</span>
+              <span class="stage-tile-count">${items.length} מנחים</span>
               <p class="stage-section-desc">${escapeHtml(stage.description)}</p>
             </header>
+            ${suryaBlock}
             ${body}
           </section>`;
       })
@@ -209,7 +247,6 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
     renderContent();
   }
 
-  // Event wiring
   journeyEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-journey-stage]');
     if (!btn) return;
@@ -257,6 +294,12 @@ export function createGuideController({ state, onOpenPose, onJumpTab }) {
   });
 
   contentEl.addEventListener('click', (e) => {
+    const suryaBtn = e.target.closest('[data-surya-tab]');
+    if (suryaBtn) {
+      ui.suryaTab = suryaBtn.dataset.suryaTab;
+      renderContent();
+      return;
+    }
     const trigger = e.target.closest('[data-open-pose]');
     if (!trigger) return;
     onOpenPose(trigger.dataset.openPose);

@@ -1,10 +1,4 @@
-import {
-  POSES,
-  STAGES,
-  POSE_BY_ID,
-  WIKIMEDIA_CREDITS,
-  getPosesByStage,
-} from './data/poses.js';
+import { POSES, STAGES, POSE_BY_ID, getPosesByStage } from './data/poses.js';
 import {
   loadProgress,
   saveProgress,
@@ -22,9 +16,7 @@ import { createSequenceController } from './ui-sequence.js';
 const state = loadProgress();
 let activeTab = 'guide';
 let currentModalPoseId = null;
-let currentModalShowDiagram = false;
 
-// DOM refs
 const modeTabs = document.querySelectorAll('.mode-tab');
 const viewPanels = {
   guide: document.getElementById('view-guide'),
@@ -36,14 +28,11 @@ const headerMasteryText = document.getElementById('header-mastery-text');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const copyLinkBtn = document.getElementById('copy-link-btn');
 const openProgressBtn = document.getElementById('open-progress-btn');
-const openAttributionsBtn = document.getElementById('open-attributions-btn');
 
 const poseDialog = document.getElementById('pose-dialog');
 const poseDialogBody = document.getElementById('pose-dialog-body');
 const progressDialog = document.getElementById('progress-dialog');
 const progressDialogBody = document.getElementById('progress-dialog-body');
-const attributionDialog = document.getElementById('attribution-dialog');
-const attributionDialogBody = document.getElementById('attribution-dialog-body');
 const toastEl = document.getElementById('toast');
 
 let toastTimer = null;
@@ -56,7 +45,6 @@ function showToast(msg) {
   }, 2600);
 }
 
-// ==================== THEME ====================
 function applyTheme(theme) {
   const safe = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', safe);
@@ -70,7 +58,6 @@ themeToggleBtn.addEventListener('click', () => {
   applyTheme(state.theme === 'dark' ? 'light' : 'dark');
 });
 
-// ==================== URL DEEP-LINKING ====================
 function syncUrl(tab, poseId = null) {
   const url = new URL(window.location.href);
   url.searchParams.set('tab', tab);
@@ -82,13 +69,11 @@ function syncUrl(tab, poseId = null) {
   window.history.replaceState({}, '', url);
 }
 
-// ==================== PROGRESS HEADER ====================
 function updateHeaderMastery() {
   const n = countMastered(state, POSES);
   headerMasteryText.textContent = `${n}/${POSES.length} נשלטות`;
 }
 
-// ==================== CONTROLLERS ====================
 let guideCtrl;
 let flashcardsCtrl;
 let quizCtrl;
@@ -132,24 +117,12 @@ function switchTab(tab, updateHistory = true) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-// ==================== POSE DETAIL DIALOG ====================
 function renderPoseModal(poseId) {
   const pose = POSE_BY_ID[poseId];
   if (!pose) return;
   currentModalPoseId = poseId;
 
   const mastered = isPoseMastered(state, pose.id);
-  const hasWiki = Boolean(pose.media.wiki);
-  const showingDiagram = !hasWiki || currentModalShowDiagram;
-  const activeImgSrc = showingDiagram ? pose.media.diagramSrc : pose.media.wiki.src;
-
-  const creditHtml = !showingDiagram && pose.media.wiki
-    ? `<span>צילום: <strong>${escapeHtml(pose.media.wiki.author)}</strong> • <a class="media-credit-link" href="${escapeHtml(pose.media.wiki.licenseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(pose.media.wiki.license)}</a> • <a class="media-credit-link" href="${escapeHtml(pose.media.wiki.sourceUrl)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></span>`
-    : `<span>איור אנטומי וקטורי (SVG) — נוצר במיוחד למגדיר אשטנגה</span>`;
-
-  const mediaToggleBtn = hasWiki
-    ? `<button type="button" class="pill-btn" id="modal-toggle-media">${showingDiagram ? 'הצג צילום אמת (CC)' : 'הצג איור אנטומי (SVG)'}</button>`
-    : '';
 
   const siblingsHtml =
     pose.siblings && pose.siblings.length > 1
@@ -162,7 +135,7 @@ function renderPoseModal(poseId) {
               .map((sid) => {
                 const sp = POSE_BY_ID[sid];
                 const isCur = sid === pose.id;
-                return `<button type="button" class="pill-btn ${isCur ? 'is-active' : ''}" data-modal-pose="${sid}">#${sp.orderLabel} ${escapeHtml(sp.variationLabel || sp.hebrewName)}</button>`;
+                return `<button type="button" class="pill-btn ${isCur ? 'is-active' : ''}" data-modal-pose="${sid}" dir="ltr">#${sp.orderLabel} ${escapeHtml(sp.variationLabel || sp.name)}</button>`;
               })
               .join('')}
           </div>
@@ -171,17 +144,21 @@ function renderPoseModal(poseId) {
       ? `<div class="variation-box"><p style="font-size:0.88rem">${escapeHtml(pose.variationDiff)}</p></div>`
       : '';
 
+  const vinyasaHtml = pose.vinyasaRole
+    ? `<div class="variation-box"><div style="font-weight:700;font-size:0.85rem;color:var(--indigo);margin-block-end:3px">מקום בברכות השמש (Surya Namaskara)</div><p style="font-size:0.88rem">${escapeHtml(pose.vinyasaRole)}</p></div>`
+    : '';
+
   const prevPose = pose.prevId ? POSE_BY_ID[pose.prevId] : null;
   const nextPose = pose.nextId ? POSE_BY_ID[pose.nextId] : null;
 
   poseDialogBody.innerHTML = `
     <div class="dialog-header">
       <div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-end:3px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-end:4px">
           <span class="stage-badge stage-${pose.stage}">#${pose.orderLabel} / ${POSES.length} • ${escapeHtml(pose.stageInfo.name)}</span>
-          ${pose.variationLabel ? `<span class="stage-badge" style="background:var(--accent-soft);color:var(--accent)">וריאציה ${escapeHtml(pose.variationLabel)}</span>` : ''}
+          ${pose.variationLabel ? `<span class="stage-badge" style="background:var(--accent-soft);color:var(--accent)" dir="ltr">${escapeHtml(pose.variationLabel)}</span>` : ''}
         </div>
-        <h2 class="dialog-title" id="pose-dialog-title">${escapeHtml(pose.hebrewName)}</h2>
+        <h2 class="dialog-title" id="pose-dialog-title" dir="ltr">${escapeHtml(pose.name)}</h2>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button type="button" class="btn btn-ghost btn-sm" id="modal-copy-pose-link" title="העתק קישור ישיר לתנוחה">העתק קישור</button>
@@ -191,20 +168,13 @@ function renderPoseModal(poseId) {
 
     <div class="dialog-body">
       <div class="detail-hero-media">
-        <img src="${escapeHtml(activeImgSrc)}" alt="${escapeHtml(pose.imageAlt)}" width="720" height="540">
-        <span class="pose-media-chip">${showingDiagram ? 'איור אנטומי' : 'צילום CC · Wikimedia'}</span>
-      </div>
-
-      <div class="media-switch-bar">
-        ${creditHtml}
-        ${mediaToggleBtn}
+        <img src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" width="720" height="540">
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <div class="pose-sanskrit-row" style="font-size:1rem">
-          <span class="pose-sanskrit-he">${escapeHtml(pose.sanskritHe)}</span>
-          <span class="pose-sanskrit-lat" style="font-size:0.95rem">${escapeHtml(pose.sanskritLat)}</span>
-          <span class="pose-sanskrit-lat" style="font-style:normal;font-size:1rem">${escapeHtml(pose.devanagari)}</span>
+        <div>
+          <div style="font-weight:600;color:var(--indigo);font-size:1.02rem" dir="ltr">${escapeHtml(pose.englishName)}</div>
+          <div style="font-size:0.94rem;color:var(--ink-secondary)">${escapeHtml(pose.hebrewMeaning)}</div>
         </div>
         <button type="button" class="btn btn-sm ${mastered ? 'btn-success' : 'btn-secondary'}" id="modal-mastery-btn">
           ${mastered ? 'נשלטת ✓' : 'סמן כנשלטת'}
@@ -212,15 +182,16 @@ function renderPoseModal(poseId) {
       </div>
 
       <div class="etymology-box">
-        <div class="etymology-label">משמעות השם (אטימולוגיה סנסקריטית)</div>
-        <div class="etymology-meaning">${escapeHtml(pose.meaningShort)}</div>
+        <div class="etymology-label">משמעות השם (אטימולוגיה)</div>
+        <div class="etymology-meaning">${escapeHtml(pose.hebrewMeaning)}</div>
         <div class="etymology-parts">${escapeHtml(pose.etymology)}</div>
       </div>
 
+      ${vinyasaHtml}
       ${siblingsHtml}
 
       <div>
-        <h3 style="font-size:0.96rem;margin-block-end:8px">איך נראית התנוחה ודגשים מרכזיים</h3>
+        <h3 style="font-size:0.96rem;margin-block-end:8px">איך נראה המנח ודגשים מרכזיים</h3>
         <ul class="detail-cues-list">
           ${pose.visualCues.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
         </ul>
@@ -247,11 +218,11 @@ function renderPoseModal(poseId) {
       <div class="seq-nav-cards">
         <button type="button" class="seq-nav-btn" ${prevPose ? `data-modal-pose="${prevPose.id}"` : 'disabled'}>
           <span class="seq-nav-label">→ התנוחה הקודמת ברצף</span>
-          <span class="seq-nav-name">${prevPose ? `#${prevPose.orderLabel} ${escapeHtml(prevPose.hebrewName)}` : 'תחילת הסדרה'}</span>
+          <span class="seq-nav-name" dir="ltr">${prevPose ? `#${prevPose.orderLabel} ${escapeHtml(prevPose.name)}` : 'תחילת הסדרה'}</span>
         </button>
         <button type="button" class="seq-nav-btn" ${nextPose ? `data-modal-pose="${nextPose.id}"` : 'disabled'}>
           <span class="seq-nav-label">התנוחה הבאה ברצף ←</span>
-          <span class="seq-nav-name">${nextPose ? `#${nextPose.orderLabel} ${escapeHtml(nextPose.hebrewName)}` : 'סיום הסדרה הראשונה ✨'}</span>
+          <span class="seq-nav-name" dir="ltr">${nextPose ? `#${nextPose.orderLabel} ${escapeHtml(nextPose.name)}` : 'סיום הסדרה הראשונה ✨'}</span>
         </button>
       </div>
     </div>
@@ -277,14 +248,8 @@ function renderPoseModal(poseId) {
     renderPoseModal(pose.id);
   });
 
-  poseDialogBody.querySelector('#modal-toggle-media')?.addEventListener('click', () => {
-    currentModalShowDiagram = !currentModalShowDiagram;
-    renderPoseModal(pose.id);
-  });
-
   poseDialogBody.querySelectorAll('[data-modal-pose]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      currentModalShowDiagram = false;
       openPoseModal(btn.dataset.modalPose);
     });
   });
@@ -294,7 +259,6 @@ function renderPoseModal(poseId) {
 
 function openPoseModal(poseId) {
   if (!POSE_BY_ID[poseId]) return;
-  currentModalShowDiagram = false;
   renderPoseModal(poseId);
   if (!poseDialog.open) {
     poseDialog.showModal();
@@ -308,14 +272,12 @@ poseDialog.addEventListener('close', () => {
   syncUrl(activeTab, null);
 });
 
-// Light dismiss on backdrop click for all native <dialog> elements
-for (const dlg of [poseDialog, progressDialog, attributionDialog]) {
+for (const dlg of [poseDialog, progressDialog]) {
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) dlg.close();
   });
 }
 
-// ==================== PROGRESS MODAL ====================
 function openProgressModal() {
   const totalMastered = countMastered(state, POSES);
   const overallPct = Math.round((totalMastered / POSES.length) * 100);
@@ -386,53 +348,6 @@ function openProgressModal() {
   progressDialog.showModal();
 }
 
-// ==================== ATTRIBUTION MODAL ====================
-function openAttributionModal() {
-  const wikiPoses = POSES.filter((p) => Boolean(p.media.wiki));
-  const svgCount = POSES.length - wikiPoses.length;
-  attributionDialogBody.innerHTML = `
-    <div class="dialog-header">
-      <h2 class="dialog-title" id="attribution-dialog-title">ייחוס צילומים ורישיונות (${wikiPoses.length} צילומים ו-${svgCount} איורים)</h2>
-      <button type="button" class="icon-btn" id="attr-close" aria-label="סגור">✕</button>
-    </div>
-    <div class="dialog-body">
-      <p style="font-size:0.88rem;color:var(--ink-secondary)">
-        כל הצילומים להלן מקורם ב-Wikimedia Commons תחת רישיונות Creative Commons פתוחים (CC BY / CC BY-SA / CC0) ונשמרו מקומית עם ייחוס מלא. לכל שאר הווריאציות מוצג איור אנטומי וקטורי (SVG) שנוצר במיוחד למגדיר.
-      </p>
-      <div style="overflow-x:auto">
-        <table class="attribution-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>תנוחה</th>
-              <th>צלם/ת</th>
-              <th>רישיון</th>
-              <th>מקור</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${wikiPoses
-              .map(
-                (p) => `
-                <tr>
-                  <td>#${p.orderLabel}</td>
-                  <td><strong>${escapeHtml(p.hebrewName)}</strong></td>
-                  <td>${escapeHtml(p.media.wiki.author)}</td>
-                  <td><a class="media-credit-link" href="${escapeHtml(p.media.wiki.licenseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.media.wiki.license)}</a></td>
-                  <td><a class="media-credit-link" href="${escapeHtml(p.media.wiki.sourceUrl)}" target="_blank" rel="noopener noreferrer">דף הקובץ</a></td>
-                </tr>`
-              )
-              .join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-  attributionDialogBody.querySelector('#attr-close').addEventListener('click', () => attributionDialog.close());
-  attributionDialog.showModal();
-}
-
-// ==================== INIT ====================
 applyTheme(state.theme || 'light');
 updateHeaderMastery();
 
@@ -469,7 +384,6 @@ document.getElementById('brand-home').addEventListener('click', (e) => {
 });
 
 openProgressBtn.addEventListener('click', openProgressModal);
-openAttributionsBtn.addEventListener('click', openAttributionModal);
 
 copyLinkBtn.addEventListener('click', async () => {
   try {
@@ -480,7 +394,6 @@ copyLinkBtn.addEventListener('click', async () => {
   }
 });
 
-// Keyboard navigation across modes & Pose Detail dialog
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, select')) return;
 
@@ -496,7 +409,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
 
-  if (progressDialog.open || attributionDialog.open) return;
+  if (progressDialog.open) return;
 
   if (activeTab === 'flashcards') {
     flashcardsCtrl.handleKeydown(e);
@@ -505,7 +418,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Restore deep-linked tab and pose from URL query parameters
 const params = new URLSearchParams(window.location.search);
 const initialTab = params.get('tab') || 'guide';
 const initialPose = params.get('pose');

@@ -21,7 +21,6 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
     answered: false,
     missedIds: [],
     timerHandle: null,
-    timerRemaining: 8000,
   };
 
   const stageFiltersEl = document.getElementById('quiz-stage-filters');
@@ -48,7 +47,6 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
   }
 
   function pickDistractors(correctPose, pool, count = 3) {
-    // Prefer same variation family or same stage for genuinely educational distractors!
     const candidates = pool.filter((p) => p.id !== correctPose.id);
     const sameGroup = candidates.filter(
       (p) => correctPose.variationGroup && p.variationGroup === correctPose.variationGroup
@@ -81,21 +79,21 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
       const distractors = pickDistractors(pose, POSES, 3);
       const options = shuffleArray([pose, ...distractors]).map((p) => ({
         id: p.id,
-        title: p.hebrewName,
-        sub: `${p.sanskritHe} • ${p.sanskritLat}`,
+        title: p.name,
+        titleLtr: true,
+        sub: `${p.englishName} • ${p.hebrewMeaning}`,
         isCorrect: p.id === pose.id,
       }));
       return {
         type: 'visual',
         targetPose: pose,
-        heading: 'איזו תנוחה מופיעה בהמחשה?',
+        heading: 'איזו תנוחה מופיעה באיור?',
         options,
       };
     }
 
     if (type === 'next') {
       const nextPose = POSE_BY_ID[pose.nextId];
-      // Include nearby sequence poses as smart distractors
       const nearby = POSES.filter(
         (p) => p.id !== nextPose.id && p.id !== pose.id && Math.abs(p.order - nextPose.order) <= 6
       );
@@ -103,35 +101,36 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
       const distractors = pickDistractors(nextPose, fallbackPool, 3);
       const options = shuffleArray([nextPose, ...distractors]).map((p) => ({
         id: p.id,
-        title: p.hebrewName,
-        sub: `${p.sanskritHe} • ${p.sanskritLat}`,
+        title: p.name,
+        titleLtr: true,
+        sub: `${p.englishName} • ${p.hebrewMeaning}`,
         isCorrect: p.id === nextPose.id,
       }));
       return {
         type: 'next',
         targetPose: pose,
         answerPose: nextPose,
-        heading: `איזו תנוחה מגיעה מיד אחרי "${pose.hebrewName}" ברצף?`,
+        heading: `איזו תנוחה מגיעה מיד אחרי ${pose.name} ברצף?`,
         options,
       };
     }
 
-    // type === 'meaning'
-    // Avoid picking distractors with identical meaningShort (like variations A/B/C of same pose)
     const distinctPool = POSES.filter(
-      (p) => p.id !== pose.id && p.meaningShort !== pose.meaningShort && p.variationGroup !== pose.variationGroup
+      (p) => p.id !== pose.id && p.hebrewMeaning !== pose.hebrewMeaning && p.variationGroup !== pose.variationGroup
     );
     const distractors = pickDistractors(pose, distinctPool, 3);
     const options = shuffleArray([pose, ...distractors]).map((p) => ({
       id: p.id,
-      title: p.meaningShort,
-      sub: '',
+      title: p.hebrewMeaning,
+      titleLtr: false,
+      sub: p.englishName,
+      subLtr: true,
       isCorrect: p.id === pose.id,
     }));
     return {
       type: 'meaning',
       targetPose: pose,
-      heading: 'מה משמעות השם בסנסקריט?',
+      heading: 'מה משמעות שם התנוחה?',
       options,
     };
   }
@@ -200,7 +199,7 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
       timerFill.style.width = `${pct}%`;
       if (elapsed >= total) {
         clearTimer();
-        submitAnswer(-1); // Timeout
+        submitAnswer(-1);
       }
     }, 80);
   }
@@ -224,24 +223,21 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
       stimulusHtml = `
         <div class="quiz-stimulus-card">
           <div class="quiz-img-wrap">
-            <img src="${escapeHtml(pose.media.src)}" alt="תנוחת אשטנגה לזיהוי" width="560" height="420">
+            <img src="${escapeHtml(pose.image)}" alt="תנוחת אשטנגה לזיהוי" width="560" height="420">
             <span class="pose-num-badge">שלב: ${escapeHtml(pose.stageInfo.shortName)}</span>
-            <span class="pose-media-chip">${escapeHtml(pose.media.badgeText)}</span>
           </div>
-          <p style="font-size:0.84rem;color:var(--ink-muted)">שימו לב למיקום הידיים, כפות הרגליים, הפיתול או הווריאציה.</p>
+          <p style="font-size:0.84rem;color:var(--ink-muted)">שימו לב למנח הידיים, הרגליים, הפיתול והווריאציה.</p>
         </div>`;
     } else if (q.type === 'next') {
       stimulusHtml = `
         <div class="quiz-stimulus-card">
           <div class="quiz-img-wrap">
-            <img src="${escapeHtml(pose.media.src)}" alt="${escapeHtml(pose.imageAlt)}" width="560" height="420">
+            <img src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" width="560" height="420">
             <span class="pose-num-badge">#${pose.orderLabel}</span>
-            <span class="pose-media-chip">${escapeHtml(pose.media.badgeText)}</span>
           </div>
-          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
-            <strong style="font-size:1.1rem">${escapeHtml(pose.hebrewName)}</strong>
-            <span class="pose-sanskrit-he">${escapeHtml(pose.sanskritHe)}</span>
-            <span class="pose-sanskrit-lat">${escapeHtml(pose.sanskritLat)}</span>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <strong style="font-size:1.12rem" dir="ltr">${escapeHtml(pose.name)}</strong>
+            <span style="font-size:0.86rem;color:var(--ink-secondary)">${escapeHtml(pose.englishName)} • ${escapeHtml(pose.hebrewMeaning)}</span>
           </div>
         </div>`;
     } else {
@@ -249,11 +245,9 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
         <div class="quiz-stimulus-card">
           <div class="quiz-text-stimulus">
             <span class="stage-badge stage-${pose.stage}" style="margin-block-end:10px">#${pose.orderLabel} • ${escapeHtml(pose.stageInfo.shortName)}</span>
-            <div class="fc-prompt-sanskrit">${escapeHtml(pose.sanskritHe)}</div>
-            <div class="fc-prompt-lat">${escapeHtml(pose.sanskritLat)}</div>
-            <div class="fc-prompt-dev" dir="ltr">${escapeHtml(pose.devanagari)}</div>
+            <div class="fc-prompt-sanskrit" dir="ltr">${escapeHtml(pose.name)}</div>
           </div>
-          <p style="font-size:0.84rem;color:var(--ink-muted)">בחרו את הפירוש המדויק ביותר לשם הסנסקריטי.</p>
+          <p style="font-size:0.84rem;color:var(--ink-muted)">בחרו את המשמעות המדויקת של שם התנוחה.</p>
         </div>`;
     }
 
@@ -263,8 +257,8 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
         <button type="button" class="quiz-option" data-opt-idx="${i}">
           <span class="quiz-option-num">${i + 1}</span>
           <span class="quiz-option-main">
-            <span class="quiz-option-title">${escapeHtml(opt.title)}</span>
-            ${opt.sub ? `<span class="quiz-option-sub">${escapeHtml(opt.sub)}</span>` : ''}
+            <span class="quiz-option-title" ${opt.titleLtr ? 'dir="ltr"' : ''}>${escapeHtml(opt.title)}</span>
+            ${opt.sub ? `<span class="quiz-option-sub" ${opt.subLtr ? 'dir="ltr"' : ''}>${escapeHtml(opt.sub)}</span>` : ''}
           </span>
         </button>`
       )
@@ -314,7 +308,6 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
     scoreText.textContent = `ניקוד: ${ui.score}`;
     streakText.textContent = ui.streak > 1 ? `רצף: ${ui.streak} 🔥` : `רצף: ${ui.streak}`;
 
-    // Paint option states
     const buttons = boardEl.querySelectorAll('.quiz-option');
     buttons.forEach((btn, i) => {
       btn.disabled = true;
@@ -330,10 +323,10 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
 
     const verdict =
       optIdx === -1
-        ? `נגמר הזמן — התשובה הנכונה היא: ${focusPose.hebrewName}`
+        ? `נגמר הזמן — התשובה הנכונה: ${focusPose.name}`
         : isCorrect
-        ? `מדויק! ${focusPose.hebrewName} (${focusPose.sanskritHe})`
-        : `לא מדויק — התשובה הנכונה היא: ${focusPose.hebrewName} (${focusPose.sanskritHe})`;
+        ? `מדויק! ${focusPose.name}`
+        : `לא מדויק — התשובה הנכונה: ${focusPose.name}`;
 
     const masteredNow = isPoseMastered(state, focusPose.id);
     const nextLabel = ui.idx + 1 < ui.questions.length ? 'לשאלה הבאה ←' : 'לסיכום החידון ←';
@@ -352,9 +345,9 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
         </div>
       </div>
       <div style="display:grid;gap:6px;font-size:0.9rem;color:var(--ink-secondary)">
-        <div><strong>משמעות השם:</strong> ${escapeHtml(focusPose.meaningShort)} — <span>${escapeHtml(focusPose.etymology)}</span></div>
+        <div><strong>משמעות:</strong> <span dir="ltr">${escapeHtml(focusPose.englishName)}</span> · ${escapeHtml(focusPose.hebrewMeaning)} — <span>${escapeHtml(focusPose.etymology)}</span></div>
         ${focusPose.variationDiff ? `<div><strong>הבחנת הווריאציה:</strong> ${escapeHtml(focusPose.variationDiff)}</div>` : ''}
-        <div><strong>מיקום ברצף:</strong> #${focusPose.orderLabel} (${escapeHtml(focusPose.stageInfo.name)}) ${focusPose.nextName ? `• הבאה ברצף: <strong>${escapeHtml(focusPose.nextName)}</strong>` : '• סיום הסדרה'}</div>
+        <div><strong>מיקום ברצף:</strong> #${focusPose.orderLabel} (${escapeHtml(focusPose.stageInfo.name)}) ${focusPose.nextName ? `• הבאה ברצף: <strong dir="ltr">${escapeHtml(focusPose.nextName)}</strong>` : '• סיום הסדרה'}</div>
       </div>
     `;
 
@@ -400,7 +393,7 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
           ${ui.missedIds
             .map((id) => {
               const p = POSE_BY_ID[id];
-              return `<button type="button" class="pill-btn" data-summary-pose="${p.id}">#${p.orderLabel} ${escapeHtml(p.hebrewName)}</button>`;
+              return `<button type="button" class="pill-btn" data-summary-pose="${p.id}" dir="ltr">#${p.orderLabel} ${escapeHtml(p.name)}</button>`;
             })
             .join('')}
         </div>`
@@ -440,7 +433,6 @@ export function createQuizController({ state, onProgressChange, onOpenPose }) {
     summaryWrap.querySelector('#quiz-new-round').addEventListener('click', () => startRound());
   }
 
-  // Event wiring
   stageFiltersEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-quiz-stage]');
     if (!btn) return;

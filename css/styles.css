@@ -9,7 +9,7 @@
   --bg-surface: #FFFFFF;
   --bg-subtle: #F2EBE0;
   --bg-elevated: #FFFDF9;
-  --bg-image-frame: #F6F1E8;
+  --bg-image-frame: #F6F1E7;
   --border-subtle: #E5DCD0;
   --border-strong: #D2C5B4;
 
@@ -727,8 +727,7 @@ html[data-theme="dark"] .pill-btn.is-active {
 .pose-card-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  padding: 6px;
+  object-fit: cover;
   transition: transform 0.25s ease;
 }
 
@@ -738,8 +737,8 @@ html[data-theme="dark"] .pill-btn.is-active {
 
 .pose-num-badge {
   position: absolute;
-  inset-block-start: 10px;
-  inset-inline-start: 10px;
+  top: 10px;
+  right: 10px;
   background: rgba(28, 35, 43, 0.84);
   color: #FAF7F1;
   font-size: 0.76rem;
@@ -751,8 +750,8 @@ html[data-theme="dark"] .pill-btn.is-active {
 
 .pose-var-badge {
   position: absolute;
-  inset-block-start: 10px;
-  inset-inline-end: 10px;
+  top: 10px;
+  left: 10px;
   background: var(--accent);
   color: #FFFFFF;
   font-size: 0.72rem;
@@ -802,13 +801,149 @@ html[data-theme="dark"] .pill-btn.is-active {
   padding: 0;
   color: var(--ink-primary);
 }
-.pose-card-title-btn:hover .pose-he-name { color: var(--accent); }
+.pose-card-title-btn:hover .pose-primary-name { color: var(--accent); }
 
-.pose-he-name {
+.pose-primary-name {
   font-family: var(--font-display);
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   font-weight: 700;
+  color: var(--ink-primary);
+  unicode-bidi: isolate;
+  text-align: right;
   transition: color 0.15s ease;
+}
+
+.pose-english-sub {
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--indigo);
+  unicode-bidi: isolate;
+  text-align: right;
+}
+
+/* ==================== SURYA NAMASKARA STEP-BY-STEP EXPLORER ==================== */
+.surya-explorer {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin-block-end: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.surya-explorer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 14px;
+}
+
+.surya-explorer-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  unicode-bidi: isolate;
+}
+
+.surya-explorer-sub {
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+}
+
+.surya-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-block-end: 8px;
+  scroll-snap-type: x proximity;
+}
+
+.surya-step-card {
+  flex: 0 0 182px;
+  scroll-snap-align: start;
+  text-align: start;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+
+.surya-step-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.surya-step-card.is-hold {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.surya-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.surya-count-pill {
+  background: var(--indigo);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+html[data-theme="dark"] .surya-count-pill {
+  color: #0D1520;
+}
+
+.surya-breath-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.surya-thumb-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-image-frame);
+  border: 1px solid var(--border-subtle);
+}
+
+.surya-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.surya-step-name {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+  unicode-bidi: isolate;
+  text-align: right;
+}
+
+.surya-step-en {
+  font-size: 0.74rem;
+  color: var(--indigo);
+  unicode-bidi: isolate;
+  text-align: right;
+}
+
+.surya-step-he {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
 }
 
 .pose-sanskrit-row {
@@ -909,11 +1044,10 @@ html[data-theme="dark"] .pill-btn.is-active {
 .timeline-thumb {
   width: 72px;
   height: 54px;
-  object-fit: contain;
+  object-fit: cover;
   background: var(--bg-image-frame);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
-  padding: 2px;
 }
 
 .timeline-main {
@@ -1018,7 +1152,6 @@ html[data-theme="dark"] .pill-btn.is-active {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 8px;
 }
 
 .fc-prompt-banner {
@@ -1154,8 +1287,7 @@ html[data-theme="dark"] .pill-btn.is-active {
 .quiz-img-wrap img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  padding: 8px;
+  object-fit: cover;
 }
 
 .quiz-question-heading {
@@ -1418,10 +1550,9 @@ html[data-theme="dark"] .pill-btn.is-active {
 .seq-card-thumb {
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: contain;
+  object-fit: cover;
   background: var(--bg-image-frame);
   border-radius: var(--radius-sm);
-  padding: 4px;
 }
 
 .seq-score-pill {
@@ -1520,7 +1651,6 @@ html[data-theme="dark"] .pill-btn.is-active {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 10px;
 }
 
 .media-switch-bar {

@@ -1,13 +1,13 @@
-import { POSES, STAGES, POSE_BY_ID, getPosesByStage } from './data/poses.js';
+import { STAGES, POSE_BY_ID, getPosesByStage } from './data/poses.js';
 import { saveProgress, escapeHtml, shuffleArray } from './state.js';
 
 export function createSequenceController({ state, onOpenPose }) {
   const ui = {
     stage: 'all',
     hideImages: false,
-    targetRun: [],   // 5 consecutive poses in canonical order
-    pool: [],        // scrambled 5 poses
-    slots: [],       // chosen pose IDs in user's order
+    targetRun: [],
+    pool: [],
+    slots: [],
     checked: false,
   };
 
@@ -44,7 +44,6 @@ export function createSequenceController({ state, onOpenPose }) {
     const startIdx = Math.floor(Math.random() * (maxStart + 1));
     ui.targetRun = source.slice(startIdx, startIdx + runLen);
 
-    // Ensure scrambled order differs from canonical order
     let scrambled = shuffleArray(ui.targetRun);
     if (runLen > 2 && scrambled.every((p, i) => p.id === ui.targetRun[i].id)) {
       [scrambled[0], scrambled[1]] = [scrambled[1], scrambled[0]];
@@ -62,11 +61,10 @@ export function createSequenceController({ state, onOpenPose }) {
     const last = ui.targetRun[ui.targetRun.length - 1];
     const anchorBefore = first.prevId ? POSE_BY_ID[first.prevId] : null;
     const allFilled = ui.slots.length === ui.targetRun.length;
-    const allCorrect =
-      ui.checked && ui.targetRun.every((p, i) => ui.slots[i] === p.id);
+    const allCorrect = ui.checked && ui.targetRun.every((p, i) => ui.slots[i] === p.id);
 
     const anchorText = anchorBefore
-      ? `המקטע מתחיל מיד אחרי: <strong>#${anchorBefore.orderLabel} ${escapeHtml(anchorBefore.hebrewName)}</strong>`
+      ? `המקטע מתחיל מיד אחרי: <strong dir="ltr">#${anchorBefore.orderLabel} ${escapeHtml(anchorBefore.name)}</strong>`
       : `המקטע פותח את הסדרה הראשונה מהתנוחה הראשונה (#01)`;
 
     const slotsHtml = ui.targetRun
@@ -84,9 +82,9 @@ export function createSequenceController({ state, onOpenPose }) {
             ${
               chosenPose
                 ? `
-                  ${!ui.hideImages ? `<img class="seq-card-thumb" src="${escapeHtml(chosenPose.media.src)}" alt="${escapeHtml(chosenPose.imageAlt)}" width="140" height="105">` : ''}
-                  <strong style="font-size:0.86rem;line-height:1.25">${escapeHtml(chosenPose.hebrewName)}</strong>
-                  <span style="font-size:0.75rem;color:var(--ink-muted)">${escapeHtml(chosenPose.sanskritHe)}</span>
+                  ${!ui.hideImages ? `<img class="seq-card-thumb" src="${escapeHtml(chosenPose.image)}" alt="${escapeHtml(chosenPose.imageAlt)}" width="140" height="105">` : ''}
+                  <strong style="font-size:0.86rem;line-height:1.25" dir="ltr">${escapeHtml(chosenPose.name)}</strong>
+                  <span style="font-size:0.75rem;color:var(--ink-muted)">${escapeHtml(chosenPose.hebrewMeaning)}</span>
                 `
                 : `<span style="font-size:0.82rem;color:var(--ink-muted)">בחרו תנוחה</span>`
             }
@@ -99,10 +97,10 @@ export function createSequenceController({ state, onOpenPose }) {
         const used = ui.slots.includes(p.id);
         return `
           <button type="button" class="seq-card" data-pool-id="${p.id}" ${used || ui.checked ? 'disabled' : ''}>
-            ${!ui.hideImages ? `<img class="seq-card-thumb" src="${escapeHtml(p.media.src)}" alt="${escapeHtml(p.imageAlt)}" width="180" height="135">` : ''}
-            <strong style="font-size:0.9rem">${escapeHtml(p.hebrewName)}</strong>
-            <span style="font-size:0.78rem;color:var(--indigo);font-weight:600">${escapeHtml(p.sanskritHe)}</span>
-            <span style="font-size:0.74rem;color:var(--ink-muted);font-style:italic" dir="ltr">${escapeHtml(p.sanskritLat)}</span>
+            ${!ui.hideImages ? `<img class="seq-card-thumb" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.imageAlt)}" width="180" height="135">` : ''}
+            <strong style="font-size:0.9rem" dir="ltr">${escapeHtml(p.name)}</strong>
+            <span style="font-size:0.76rem;color:var(--ink-muted)" dir="ltr">${escapeHtml(p.englishName)}</span>
+            <span style="font-size:0.76rem;color:var(--ink-secondary)">${escapeHtml(p.hebrewMeaning)}</span>
           </button>`;
       })
       .join('');
@@ -117,7 +115,7 @@ export function createSequenceController({ state, onOpenPose }) {
               <button type="button" class="btn btn-primary btn-sm" id="seq-next-btn">לאתגר הבא ←</button>
             </div>
             <p style="font-size:0.88rem;color:var(--ink-secondary)">
-              ${ui.targetRun.map((p) => `#${p.orderLabel} ${escapeHtml(p.hebrewName)}`).join(' ← ')}
+              ${ui.targetRun.map((p) => `<span dir="ltr">#${p.orderLabel} ${escapeHtml(p.name)}</span>`).join(' ← ')}
             </p>
           </div>`;
       } else {
@@ -134,7 +132,7 @@ export function createSequenceController({ state, onOpenPose }) {
               ${ui.targetRun
                 .map(
                   (p) =>
-                    `<button type="button" class="pill-btn" data-seq-open-pose="${p.id}">#${p.orderLabel} ${escapeHtml(p.hebrewName)}</button>`
+                    `<button type="button" class="pill-btn" data-seq-open-pose="${p.id}" dir="ltr">#${p.orderLabel} ${escapeHtml(p.name)}</button>`
                 )
                 .join('')}
             </div>
@@ -168,7 +166,6 @@ export function createSequenceController({ state, onOpenPose }) {
     `;
   }
 
-  // Event delegation
   stageFiltersEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-seq-stage]');
     if (!btn) return;
