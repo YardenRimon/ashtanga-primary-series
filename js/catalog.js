@@ -1,4 +1,4 @@
-import { POSES, POSE_BY_ID as byId, SURYA_FLOWS } from './data/poses.js';
+import { POSES, POSE_BY_ID as byId, SURYA_FLOWS } from './data/poses.js?v=3.0.1';
 
 export const normalize = (text) =>
   String(text)

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { POSES, POSE_BY_ID as poses, STAGES } from '../js/data/poses.js';
+import { POSES, POSE_BY_ID as poses, STAGES } from '../js/data/poses.js?v=3.0.1';
 import {
   makeQuestion,
   bank,
@@ -13,13 +13,13 @@ import {
   search,
   formSignature,
   selectQuestions,
-} from '../js/catalog.js';
-import { score, compute, thresholds, unlock, passed, DAY, summarizeRatings } from '../js/learning.js';
-import { fresh, event, start, finish, backup, mergeBackup } from '../js/state.js';
-import { recordAnswer, makeRound, defaults, repeatQuestions } from '../js/ui-quiz.js';
-import { deckFor } from '../js/ui-flashcards.js';
-import { buildSequence, checkSequence } from '../js/ui-sequence.js';
-import { formatFeedback, submitFeedback } from '../js/ui-notes.js';
+} from '../js/catalog.js?v=3.0.1';
+import { score, compute, thresholds, unlock, passed, DAY, summarizeRatings } from '../js/learning.js?v=3.0.1';
+import { fresh, event, start, finish, backup, mergeBackup } from '../js/state.js?v=3.0.1';
+import { recordAnswer, makeRound, defaults, repeatQuestions } from '../js/ui-quiz.js?v=3.0.1';
+import { deckFor } from '../js/ui-flashcards.js?v=3.0.1';
+import { buildSequence, checkSequence } from '../js/ui-sequence.js?v=3.0.1';
+import { formatFeedback, submitFeedback } from '../js/ui-notes.js?v=3.0.1';
 const base = Date.parse('2026-12-01T08:00Z');
 const item = POSES[0].id;
 const task = (skill, id = item) => tasks[skill + ':' + id];
@@ -272,7 +272,7 @@ test('preview, failed and delayed fake feedback use no automatic network or pers
   assert.equal((await submitFeedback(data, async () => ({ status: 'received' }))).status, 'received');
 });
 
-import { ratingRows, filtered } from '../js/ui-progress.js';
+import { ratingRows, filtered } from '../js/ui-progress.js?v=3.0.1';
 test('rating history respects filters and undone ratings, answered and self-assessed scores stay separate', () => {
   const s = fresh();
   const make = (id, h) =>

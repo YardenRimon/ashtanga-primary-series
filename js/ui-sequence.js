@@ -1,7 +1,7 @@
-import { POSE_BY_ID as poses } from './data/poses.js';
-import { sequences, shuffle } from './catalog.js';
-import { start, event, finish, abandon } from './state.js';
-import { button, selects, stages, photo, pair, focusAt } from './ui.js';
+import { POSE_BY_ID as poses } from './data/poses.js?v=3.0.1';
+import { sequences, shuffle } from './catalog.js?v=3.0.1';
+import { start, event, finish, abandon } from './state.js?v=3.0.1';
+import { button, selects, stages, photo, pair, focusAt } from './ui.js?v=3.0.1';
 const mix = (order) => {
   const ids = shuffle(order);
   return ids.join() === order.join() ? ids.reverse() : ids;

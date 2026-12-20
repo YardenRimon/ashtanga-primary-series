@@ -28,9 +28,9 @@ const css = read('css/styles.css').replace(
   (_, path) => 'url(' + data(path, 'font/woff2') + ')',
 );
 const html = read('index.html')
-  .replace('<link rel="stylesheet" href="./css/styles.css" />', () => `<style>${css}</style>`)
+  .replace('<link rel="stylesheet" href="./css/styles.css?v=3.0.1" />', () => `<style>${css}</style>`)
   .replace(
-    '<script type="module" src="./js/app.js"></script>',
+    '<script type="module" src="./js/app.js?v=3.0.1"></script>',
     () =>
       `<script>const ASHTANGA_IMAGES=${JSON.stringify(images)};\n${script.replaceAll('</script', '<\\/script')}</script>`,
   )

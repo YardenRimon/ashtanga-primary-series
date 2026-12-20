@@ -1,5 +1,5 @@
-import { POSES, POSE_BY_ID as poses, SURYA_FLOWS, AUTHORITATIVE_SOURCES } from './data/poses.js';
-import { search, contexts, flowLabel } from './catalog.js';
+import { POSES, POSE_BY_ID as poses, SURYA_FLOWS, AUTHORITATIVE_SOURCES } from './data/poses.js?v=3.0.1';
+import { search, contexts, flowLabel } from './catalog.js?v=3.0.1';
 import {
   esc,
   bi,
@@ -13,8 +13,8 @@ import {
   ratio,
   reviewButton,
   showDialog,
-} from './ui.js';
-import { titles } from './learning.js';
+} from './ui.js?v=3.0.1';
+import { titles } from './learning.js?v=3.0.1';
 
 export const guide = { q: '', stage: 'all', filter: 'all', layout: 'grid', flow: 'A', open: false };
 export const statuses = {

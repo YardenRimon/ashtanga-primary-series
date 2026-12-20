@@ -1,5 +1,5 @@
-import { POSES, POSE_BY_ID as poses, STAGES } from './data/poses.js';
-import { skills, modes, tasks, makeQuestion, taskLabel } from './catalog.js';
+import { POSES, POSE_BY_ID as poses, STAGES } from './data/poses.js?v=3.0.1';
+import { skills, modes, tasks, makeQuestion, taskLabel } from './catalog.js?v=3.0.1';
 import {
   score,
   results,
@@ -11,8 +11,8 @@ import {
   badges,
   summarizeRatings,
   stamp,
-} from './learning.js';
-import { fresh, backup, mergeBackup } from './state.js';
+} from './learning.js?v=3.0.1';
+import { fresh, backup, mergeBackup } from './state.js?v=3.0.1';
 import {
   esc,
   bi,
@@ -26,7 +26,7 @@ import {
   showDialog,
   shortDate,
   $,
-} from './ui.js';
+} from './ui.js?v=3.0.1';
 
 const panes = { overview: 'שלי', history: 'ציונים', awards: 'דרגות ותגים', settings: 'הגדרות וגיבוי' };
 const filters = { days: 'all', stage: 'all', skill: 'all', mode: 'practice' };
@@ -128,6 +128,22 @@ function awardPane(state, stats) {
  <h3>חותמי הידע שלי</h3>
  ${stamps.length ? stamps.map(([key, a]) => `<article class="seal"><img src="./assets/favicon.svg" width="46" alt=""><div><h3>${esc(a.title)}</h3><p>${esc(a.why)}</p><small>${shortDate(a.time)} · במכשיר זה · ${bi(a.version)} · ${bi(a.rules)}</small></div></article>`).join('') : '<p>החותם הראשון יופיע כאן אחרי חמישה זיהויים עצמאיים שונים.</p>'}`;
 }
+function previousProgress(state) {
+  const { mastered, needsReview, quizStats, sequenceSolved } = state.legacy;
+  if (
+    !mastered.length &&
+    !needsReview.length &&
+    !quizStats.rounds &&
+    !sequenceSolved &&
+    !quizStats.totalAnswered
+  )
+    return '';
+  return `<div class="call previous"><strong>ההתקדמות שלך מהגרסה הקודמת נשמרה</strong>
+ <p>תנוחות שסומנו · ${mastered.length} מתוך 72 &nbsp;|&nbsp; לחזרה · ${needsReview.length}</p>
+ <small>סבבים · ${Number(quizStats.rounds) || 0} &nbsp;|&nbsp; תשובות נכונות · ${Number(quizStats.totalAnswered) > 0 ? ratio(Number(quizStats.totalCorrect) || 0, Number(quizStats.totalAnswered)) : '—'} &nbsp;|&nbsp; שיא ברצף · ${Number(quizStats.bestStreak) || 0} &nbsp;|&nbsp; חמישיות · ${Number(sequenceSolved) || 0}</small>
+ <small>הסימונים נשמרו לפי תנוחה. בגרסה החדשה יש 73 תנוחות ומדד הבקיאות מחושב בנפרד.</small>
+ ${mastered.length ? button('prior-marks', 'צפייה בתנוחות שסומנו', '', 'quiet') : ''}</div>`;
+}
 function overview(state, s) {
   const rated = summarizeRatings(
     state.journal.concat(state.sessions.flatMap((r) => r.events)).sort((a, b) => stamp(a) - stamp(b)),
@@ -135,7 +151,7 @@ function overview(state, s) {
   const goal = s.steps[s.level];
   const quiz = state.sessions.filter((r) => r.mode === 'practice').flatMap((r) => r.events);
   const allReviews = s.reviews.map((key) => tasks[key]);
-  return `<div class="call"><div class="line"><h2>${titles[s.level]}</h2>${button('panel-tab', 'לכל הדרגות', 'awards', 'quiet')}</div>
+  return `${previousProgress(state)}<div class="call"><div class="line"><h2>${titles[s.level]}</h2>${button('panel-tab', 'לכל הדרגות', 'awards', 'quiet')}</div>
  <p>${s.level ? 'דרגת ידע נוכחית · ' + s.level : 'הדרך לדרגה הראשונה מתחילה בזיהוי של חמש תנוחות.'}</p>
  ${goal ? `<h3>היעד הבא · ${titles[s.level + 1]}</h3>${goal.map(([n, t, l]) => line(l, n, t)).join('')}` : 'כל דרגות הידע הושגו'}
  </div>
@@ -284,6 +300,7 @@ export function progressController(app) {
           break;
         if (a === 'reset') {
           app.quiz.reset();
+          delete state.legacyPending;
           const { theme, notes, revision } = state;
           Object.assign(state, fresh(), { theme, notes, revision });
           Object.assign(filters, { mode: 'practice', stage: 'all', skill: 'all', days: 'all' });

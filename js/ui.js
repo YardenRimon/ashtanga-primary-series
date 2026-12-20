@@ -1,5 +1,5 @@
-import { STAGES, POSE_BY_ID as poses } from './data/poses.js';
-import { skills, flowLabel } from './catalog.js';
+import { STAGES, POSE_BY_ID as poses } from './data/poses.js?v=3.0.1';
+import { skills, flowLabel } from './catalog.js?v=3.0.1';
 export const $ = (selector) => document.querySelector(selector);
 export const esc = (s) =>
   String(s ?? '')

@@ -1,9 +1,9 @@
-import { NAMES } from './names.js';
-import { STAGES, STAGE_MAP, AUTHORITATIVE_SOURCES } from './stages.js';
-import { SURYA_FLOWS } from './surya-flows.js';
-import { OPENING_AND_STANDING_POSES } from './poses-opening-standing.js';
-import { SEATED_POSES } from './poses-seated.js';
-import { FINISHING_POSES } from './poses-finishing.js';
+import { NAMES } from './names.js?v=3.0.1';
+import { STAGES, STAGE_MAP, AUTHORITATIVE_SOURCES } from './stages.js?v=3.0.1';
+import { SURYA_FLOWS } from './surya-flows.js?v=3.0.1';
+import { OPENING_AND_STANDING_POSES } from './poses-opening-standing.js?v=3.0.1';
+import { SEATED_POSES } from './poses-seated.js?v=3.0.1';
+import { FINISHING_POSES } from './poses-finishing.js?v=3.0.1';
 
 const RAW_POSES = [...OPENING_AND_STANDING_POSES, ...SEATED_POSES, ...FINISHING_POSES];
 

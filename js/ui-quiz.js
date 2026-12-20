@@ -1,4 +1,4 @@
-import { POSE_BY_ID as poses } from './data/poses.js';
+import { POSE_BY_ID as poses } from './data/poses.js?v=3.0.1';
 import {
   skills,
   tasks,
@@ -12,9 +12,9 @@ import {
   meaning,
   flowLabel,
   taskLabel,
-} from './catalog.js';
-import { score, results, passed, right, ratings } from './learning.js';
-import { start, finish, abandon, event } from './state.js';
+} from './catalog.js?v=3.0.1';
+import { score, results, passed, right, ratings } from './learning.js?v=3.0.1';
+import { start, finish, abandon, event } from './state.js?v=3.0.1';
 import {
   $,
   esc,
@@ -28,7 +28,7 @@ import {
   meter,
   focusAt,
   notify,
-} from './ui.js';
+} from './ui.js?v=3.0.1';
 
 export const defaults = { stage: 'all', type: 'mixed', length: '5', timed: false };
 export function repeatQuestions(session) {

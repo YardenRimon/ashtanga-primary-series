@@ -1,6 +1,6 @@
 // Pure calculations. Storage, clocks and rendering live outside this module.
-import { POSES, STAGES } from './data/poses.js';
-import { tasks, formSignature } from './catalog.js';
+import { POSES, STAGES } from './data/poses.js?v=3.0.1';
+import { tasks, formSignature } from './catalog.js?v=3.0.1';
 export const DAY = 86400000;
 export const VERSION = 'primary-3.0';
 export const RULES = 'knowledge-1';

@@ -690,8 +690,10 @@ details[open] {
 .tag {
   inset-inline-start: auto;
   inset-inline-end: 10px;
-  background: var(--success-bg);
-  color: var(--green);
+  /* The illustrated background is light in both themes. */
+  background: #e5f4ee;
+  color: #12553f;
+  border-color: #8acbb4;
 }
 .description {
   display: block;
@@ -1052,6 +1054,39 @@ form label:not(:has([type='checkbox'])) {
 }
 form .call {
   margin-top: 0;
+}
+#contact-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+#contact-form label,
+#contact-form input,
+#contact-form textarea,
+#contact-form select {
+  min-width: 0;
+}
+#contact-form [role='status'] {
+  margin: 0;
+}
+.previous small {
+  display: block;
+  margin-block: 5px;
+}
+@media (max-width: 520px) {
+  #contact-form .call {
+    font-size: 14px;
+    padding: 10px 12px;
+    margin-bottom: 0;
+  }
+  #contact-form .call p {
+    margin: 3px 0 0;
+  }
+  #contact-form .actions {
+    margin: 0;
+    gap: 6px;
+  }
+  #contact-form .actions button {
+    padding-inline: 10px;
+  }
 }
 #note-list {
   display: grid;

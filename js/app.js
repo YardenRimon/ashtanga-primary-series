@@ -1,14 +1,14 @@
-import { POSE_BY_ID as poses } from './data/poses.js';
-import { contexts, makeQuestion, tasks } from './catalog.js';
-import { compute, unlock } from './learning.js';
-import { openStore, event } from './state.js';
-import { $, copy, notify } from './ui.js';
-import { guide, renderGuide, guideResults, showPose, sources } from './ui-guide.js';
-import { quizController } from './ui-quiz.js';
-import { cardsController } from './ui-flashcards.js';
-import { sequenceController } from './ui-sequence.js';
-import { notesController } from './ui-notes.js';
-import { progressController } from './ui-progress.js';
+import { POSE_BY_ID as poses } from './data/poses.js?v=3.0.1';
+import { contexts, makeQuestion, tasks } from './catalog.js?v=3.0.1';
+import { compute, unlock } from './learning.js?v=3.0.1';
+import { openStore, event } from './state.js?v=3.0.1';
+import { $, copy, notify } from './ui.js?v=3.0.1';
+import { guide, renderGuide, guideResults, showPose, sources } from './ui-guide.js?v=3.0.1';
+import { quizController } from './ui-quiz.js?v=3.0.1';
+import { cardsController } from './ui-flashcards.js?v=3.0.1';
+import { sequenceController } from './ui-sequence.js?v=3.0.1';
+import { notesController } from './ui-notes.js?v=3.0.1';
+import { progressController } from './ui-progress.js?v=3.0.1';
 
 async function init() {
   const store = await openStore((text) => {
@@ -48,11 +48,15 @@ async function init() {
   function header() {
     document.documentElement.dataset.theme = state.theme;
     const btn = $('#open-progress-btn');
-    const label = 'ההתקדמות שלי · ' + stats.known.size + ' מבוססות';
+    const past = state.legacy.mastered.length;
+    const label =
+      'ההתקדמות שלי · ' + stats.known.size + ' מבוססות' + (past ? ' · סומנו בעבר ' + past : '');
     btn.setAttribute('aria-label', label);
     $('#header-mastery-text').textContent = stats.known.size
       ? 'התקדמות · ' + stats.known.size
-      : 'ההתקדמות שלי';
+      : past
+        ? 'סומנו בעבר · ' + past
+        : 'ההתקדמות שלי';
     for (const el of document.querySelectorAll('.mode-tab')) {
       el.classList.toggle('is-active', el.dataset.tab === tab);
       if (el.dataset.tab === tab) el.setAttribute('aria-current', 'page');
@@ -249,6 +253,10 @@ async function init() {
         break;
       case 'share':
         copy(routeUrl(pose ? 'guide' : tab), pose ? el : null);
+        break;
+      case 'prior-marks':
+        Object.assign(guide, { q: '', stage: 'all', filter: 'legacy' });
+        go('guide');
         break;
       case 'resume':
         go('quiz');

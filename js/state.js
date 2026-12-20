@@ -1,6 +1,6 @@
-import { POSE_BY_ID as poses } from './data/poses.js';
-import { tasks, sequences, contexts } from './catalog.js';
-import { VERSION, RULES, localDate, results } from './learning.js';
+import { POSE_BY_ID as poses } from './data/poses.js?v=3.0.1';
+import { tasks, sequences, contexts } from './catalog.js?v=3.0.1';
+import { VERSION, RULES, localDate, results } from './learning.js?v=3.0.1';
 export const uid = () =>
   crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint32Array(4))].join('-');
 export const legacyKey = 'ashtanga_primary_progress_v1';
@@ -83,10 +83,12 @@ export function abandon(state, s) {
 // Notes use their own record, and never participate in event exports by default.
 export async function openStore(warn) {
   let db,
-    legacy = {};
+    legacy = {},
+    legacyReadable = true;
   try {
     legacy = JSON.parse(localStorage.getItem(legacyKey) || '{}') || {};
   } catch {
+    legacyReadable = false;
     warn('לא ניתן לקרוא את נתוני הגרסה הקודמת. הם נשארו במכשיר.');
   }
   let state = fresh(legacy);
@@ -103,8 +105,18 @@ export async function openStore(warn) {
       const data = s.get('device'),
         notes = s.get('device:notes');
       data.onsuccess = () => {
-        if (data.result) state = data.result;
-        else {
+        if (data.result) {
+          state = data.result;
+          // If storage was temporarily unavailable, retry migration without overwriting v3 work.
+          if (state.legacyPending && legacyReadable) {
+            const recovered = fresh(legacy);
+            state.legacy = mergeBackup(state, recovered).legacy;
+            if (!state.revision) state.theme = recovered.theme;
+            delete state.legacyPending;
+            s.put(state, 'device');
+          }
+        } else {
+          if (!legacyReadable) state.legacyPending = true;
           const { notes, ...profile } = state;
           s.put(profile, 'device');
         }

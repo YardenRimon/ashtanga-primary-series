@@ -1,9 +1,9 @@
-import { POSES, POSE_BY_ID as poses } from './data/poses.js';
-import { shuffle, tasks, textOnly, clue } from './catalog.js';
-import { ratings } from './learning.js';
-import { event } from './state.js';
-import { include, statuses } from './ui-guide.js';
-import { esc, button, selects, stages, photo, pair, empty, meter, focusAt } from './ui.js';
+import { POSES, POSE_BY_ID as poses } from './data/poses.js?v=3.0.1';
+import { shuffle, tasks, textOnly, clue } from './catalog.js?v=3.0.1';
+import { ratings } from './learning.js?v=3.0.1';
+import { event } from './state.js?v=3.0.1';
+import { include, statuses } from './ui-guide.js?v=3.0.1';
+import { esc, button, selects, stages, photo, pair, empty, meter, focusAt } from './ui.js?v=3.0.1';
 
 export function deckFor(c, state, stats) {
   return POSES.filter(
