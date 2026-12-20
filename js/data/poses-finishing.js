@@ -1,7 +1,7 @@
 export const FINISHING_POSES = [
   {
     id: 'urdhva-dhanurasana',
-    order: 56,
+    imageNumber: 56,
     stage: 'finishing',
     name: 'Urdhva Dhanurasana',
     englishName: 'Upward Bow / Wheel Pose',
@@ -19,7 +19,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'paschimottanasana-counter',
-    order: 57,
+    imageNumber: 57,
     stage: 'finishing',
     name: 'Paschimottanasana (Counter-Pose)',
     englishName: 'Restorative Seated Forward Bend',
@@ -37,7 +37,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'salamba-sarvangasana',
-    order: 58,
+    imageNumber: 58,
     stage: 'finishing',
     name: 'Salamba Sarvangasana',
     englishName: 'Supported Shoulderstand',
@@ -55,7 +55,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'halasana',
-    order: 59,
+    imageNumber: 59,
     stage: 'finishing',
     name: 'Halasana',
     englishName: 'Plow Pose',
@@ -73,7 +73,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'karnapidasana',
-    order: 60,
+    imageNumber: 60,
     stage: 'finishing',
     name: 'Karnapidasana',
     englishName: 'Ear-Pressure Pose',
@@ -91,7 +91,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'urdhva-padmasana',
-    order: 61,
+    imageNumber: 61,
     stage: 'finishing',
     name: 'Urdhva Padmasana',
     englishName: 'Upward Lotus in Shoulderstand',
@@ -109,7 +109,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'pindasana',
-    order: 62,
+    imageNumber: 62,
     stage: 'finishing',
     name: 'Pindasana',
     englishName: 'Embryo Pose in Shoulderstand',
@@ -127,7 +127,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'matsyasana',
-    order: 63,
+    imageNumber: 63,
     stage: 'finishing',
     name: 'Matsyasana',
     englishName: 'Fish Pose (in Lotus)',
@@ -145,7 +145,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'uttana-padasana',
-    order: 64,
+    imageNumber: 64,
     stage: 'finishing',
     name: 'Uttana Padasana',
     englishName: 'Extended Leg Pose',
@@ -163,7 +163,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'sirsasana',
-    order: 65,
+    imageNumber: 65,
     stage: 'finishing',
     name: 'Sirsasana',
     englishName: 'Supported Headstand',
@@ -184,7 +184,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'urdhva-dandasana',
-    order: 66,
+    imageNumber: 66,
     stage: 'finishing',
     name: 'Urdhva Dandasana',
     englishName: 'Half Headstand (90°)',
@@ -205,7 +205,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'balasana',
-    order: 67,
+    imageNumber: 67,
     stage: 'finishing',
     name: 'Balasana',
     englishName: "Child's Pose (Rest after Headstand)",
@@ -223,7 +223,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'baddha-padmasana',
-    order: 68,
+    imageNumber: 68,
     stage: 'finishing',
     name: 'Baddha Padmasana',
     englishName: 'Bound Lotus Pose',
@@ -241,7 +241,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'yoga-mudra',
-    order: 69,
+    imageNumber: 69,
     stage: 'finishing',
     name: 'Yoga Mudra',
     englishName: 'Seal of Yoga (Forward Fold in Bound Lotus)',
@@ -259,7 +259,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'padmasana',
-    order: 70,
+    imageNumber: 70,
     stage: 'finishing',
     name: 'Padmasana',
     englishName: 'Full Lotus Pose',
@@ -277,7 +277,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'utpluthih',
-    order: 71,
+    imageNumber: 71,
     stage: 'finishing',
     name: 'Utpluthih (Tolasana)',
     englishName: 'Upward Lifting / Scales Pose',
@@ -295,7 +295,7 @@ export const FINISHING_POSES = [
   },
   {
     id: 'savasana',
-    order: 72,
+    imageNumber: 72,
     stage: 'finishing',
     name: 'Savasana',
     englishName: 'Corpse Pose (Final Relaxation)',

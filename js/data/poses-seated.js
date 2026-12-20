@@ -1,7 +1,7 @@
 export const SEATED_POSES = [
   {
     id: 'dandasana',
-    order: 26,
+    imageNumber: 26,
     stage: 'seated',
     name: 'Dandasana',
     englishName: 'Staff Pose',
@@ -19,7 +19,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'paschimottanasana-a',
-    order: 27,
+    imageNumber: 27,
     stage: 'seated',
     name: 'Paschimottanasana A',
     englishName: 'Seated Forward Bend A (Big Toe Grip)',
@@ -32,7 +32,7 @@ export const SEATED_POSES = [
       'האצבע והאמה של כל יד אוחזות בבוהן הגדולה, מרפקים פונים בעדינות הצידה.',
       'גב ארוך ומבט אל הבהונות.',
     ],
-    variationDiff: 'וריאציה A: אחיזת הבהונות הגדולות (לעומת B בצדי כפות הרגליים ו-C מעבר לסוליות).',
+    variationDiff: 'וריאציה A: אחיזת הבהונות הגדולות (לעומת B בצדי כפות הרגליים וב־C וב־D מעבר לסוליות).',
     drishti: { sanskrit: 'Padayoragrai', hebrew: 'בהונות הרגליים' },
     breaths: '5 נשימות',
     bilateral: false,
@@ -40,7 +40,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'paschimottanasana-b',
-    order: 28,
+    imageNumber: 28,
     stage: 'seated',
     name: 'Paschimottanasana B',
     englishName: 'Seated Forward Bend B (Outer Feet Grip)',
@@ -61,20 +61,39 @@ export const SEATED_POSES = [
   },
   {
     id: 'paschimottanasana-c',
-    order: 29,
+    imageNumber: 29,
     stage: 'seated',
     name: 'Paschimottanasana C',
-    englishName: 'Seated Forward Bend C (Wrist Bind)',
-    hebrewMeaning: 'כפיפה לפנים בישיבה C — אחיזה מעבר לכפות הרגליים',
+    englishName: 'Seated Forward Bend C (Interlaced Fingers)',
+    hebrewMeaning: 'כפיפה לפנים בישיבה C — שילוב אצבעות מעבר לכפות הרגליים',
     etymology: 'Paschima (מערב / צד אחורי) + Uttana (מתיחה עמוקה) + Asana',
     variationGroup: 'paschimottanasana',
     variationLabel: 'C',
     visualCues: [
-      'שולחים את הידיים מעבר לסוליות כפות הרגליים: שילוב אצבעות או אחיזת שורש כף היד השנייה.',
-      'הכפיפה העמוקה ביותר בסדרה; הסנטר מתארך לעבר השוקיים.',
-      'בספר Yoga Mala קיימת גם הפרדה ל-C (שילוב אצבעות) ו-D (אחיזת שורש כף יד); בשיעורי מייסור המודרניים מתרגלים לרוב A–C.',
+      'הרגליים צמודות ומושטות לפנים.',
+      'האצבעות משולבות מעבר לכפות הרגליים.',
     ],
-    variationDiff: 'וריאציה C: אחיזה מלאה מעבר לכפות הרגליים (שילוב אצבעות או אחיזת פרק כף היד).',
+    variationDiff: 'ב־C האצבעות משולבות. ב־D יד אחת אוחזת בשורש כף היד השנייה.',
+    drishti: { sanskrit: 'Padayoragrai', hebrew: 'בהונות הרגליים' },
+    breaths: '5 נשימות',
+    bilateral: false,
+    transitionNote: 'ברצף בן ארבע הווריאציות עוברים לאחיזת שורש כף היד ב־Paschimottanasana D.',
+  },
+  {
+    id: 'paschimottanasana-d',
+    imageNumber: 30,
+    stage: 'seated',
+    name: 'Paschimottanasana D',
+    englishName: 'Seated Forward Bend D (Wrist Bind)',
+    hebrewMeaning: 'כפיפה לפנים בישיבה D — אחיזת שורש כף היד מעבר לכפות הרגליים',
+    etymology: 'Paschima (מערב, הצד האחורי) + Uttana (מתיחה עמוקה) + Asana (תנוחה)',
+    variationGroup: 'paschimottanasana',
+    variationLabel: 'D',
+    visualCues: [
+      'הגו מקופל מעל הרגליים הישרות.',
+      'מעבר לכפות הרגליים יד אחת אוחזת בשורש כף היד השנייה.',
+    ],
+    variationDiff: 'ב־D האחיזה היא בשורש כף היד. ב־C האצבעות משולבות. במגדיר הזה נכללות ארבע וריאציות, ובשיעורים אחרים הספירה עשויה להשתנות.',
     drishti: { sanskrit: 'Padayoragrai', hebrew: 'בהונות הרגליים' },
     breaths: '5 נשימות',
     bilateral: false,
@@ -82,7 +101,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'purvottanasana',
-    order: 30,
+    imageNumber: 30,
     stage: 'seated',
     name: 'Purvottanasana',
     englishName: 'Upward Plank / East Stretch',
@@ -100,7 +119,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'ardha-baddha-padma-paschimottanasana',
-    order: 31,
+    imageNumber: 31,
     stage: 'seated',
     name: 'Ardha Baddha Padma Paschimottanasana',
     englishName: 'Half Bound Lotus Seated Forward Bend',
@@ -118,7 +137,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'triang-mukhaikapada-paschimottanasana',
-    order: 32,
+    imageNumber: 32,
     stage: 'seated',
     name: 'Triang Mukhaikapada Paschimottanasana',
     englishName: 'Three-Limbed Face-to-Foot Forward Bend',
@@ -136,7 +155,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'janu-sirsasana-a',
-    order: 33,
+    imageNumber: 33,
     stage: 'seated',
     name: 'Janu Sirsasana A',
     englishName: 'Head-to-Knee Forward Bend A',
@@ -157,7 +176,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'janu-sirsasana-b',
-    order: 34,
+    imageNumber: 34,
     stage: 'seated',
     name: 'Janu Sirsasana B',
     englishName: 'Head-to-Knee Forward Bend B (Seated on Heel)',
@@ -178,7 +197,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'janu-sirsasana-c',
-    order: 35,
+    imageNumber: 35,
     stage: 'seated',
     name: 'Janu Sirsasana C',
     englishName: 'Head-to-Knee Forward Bend C (Heel Vertical)',
@@ -199,7 +218,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'marichyasana-a',
-    order: 36,
+    imageNumber: 36,
     stage: 'seated',
     name: 'Marichyasana A',
     englishName: 'Sage Marichi Pose A (Forward Fold & Bind)',
@@ -220,7 +239,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'marichyasana-b',
-    order: 37,
+    imageNumber: 37,
     stage: 'seated',
     name: 'Marichyasana B',
     englishName: 'Sage Marichi Pose B (Half Lotus Fold & Bind)',
@@ -241,7 +260,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'marichyasana-c',
-    order: 38,
+    imageNumber: 38,
     stage: 'seated',
     name: 'Marichyasana C',
     englishName: 'Sage Marichi Pose C (Seated Twist & Bind)',
@@ -262,7 +281,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'marichyasana-d',
-    order: 39,
+    imageNumber: 39,
     stage: 'seated',
     name: 'Marichyasana D',
     englishName: 'Sage Marichi Pose D (Half Lotus Twist & Bind)',
@@ -283,7 +302,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'navasana',
-    order: 40,
+    imageNumber: 40,
     stage: 'seated',
     name: 'Navasana',
     englishName: 'Boat Pose',
@@ -301,7 +320,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'bhujapidasana',
-    order: 41,
+    imageNumber: 41,
     stage: 'seated',
     name: 'Bhujapidasana',
     englishName: 'Arm-Pressing Pose',
@@ -319,7 +338,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'kurmasana',
-    order: 42,
+    imageNumber: 42,
     stage: 'seated',
     name: 'Kurmasana',
     englishName: 'Tortoise Pose',
@@ -340,7 +359,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'supta-kurmasana',
-    order: 43,
+    imageNumber: 43,
     stage: 'seated',
     name: 'Supta Kurmasana',
     englishName: 'Sleeping Tortoise Pose',
@@ -361,7 +380,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'garbha-pindasana',
-    order: 44,
+    imageNumber: 44,
     stage: 'seated',
     name: 'Garbha Pindasana',
     englishName: 'Embryo in the Womb Pose',
@@ -379,7 +398,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'kukkutasana',
-    order: 45,
+    imageNumber: 45,
     stage: 'seated',
     name: 'Kukkutasana',
     englishName: 'Rooster Pose',
@@ -397,7 +416,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'baddha-konasana-a',
-    order: 46,
+    imageNumber: 46,
     stage: 'seated',
     name: 'Baddha Konasana A',
     englishName: 'Bound Angle Pose A (Long Spine)',
@@ -418,7 +437,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'baddha-konasana-b',
-    order: 47,
+    imageNumber: 47,
     stage: 'seated',
     name: 'Baddha Konasana B',
     englishName: 'Bound Angle Pose B (Rounded Spine)',
@@ -439,7 +458,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'upavistha-konasana-a',
-    order: 48,
+    imageNumber: 48,
     stage: 'seated',
     name: 'Upavistha Konasana A',
     englishName: 'Seated Wide-Angle Forward Fold A',
@@ -460,7 +479,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'upavistha-konasana-b',
-    order: 49,
+    imageNumber: 49,
     stage: 'seated',
     name: 'Upavistha Konasana B',
     englishName: 'Seated Wide-Angle Balance B',
@@ -481,7 +500,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'supta-konasana',
-    order: 50,
+    imageNumber: 50,
     stage: 'seated',
     name: 'Supta Konasana',
     englishName: 'Reclining Wide-Angle Pose',
@@ -499,7 +518,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'supta-padangusthasana-a',
-    order: 51,
+    imageNumber: 51,
     stage: 'seated',
     name: 'Supta Padangusthasana A',
     englishName: 'Reclining Big Toe Pose A',
@@ -520,7 +539,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'supta-padangusthasana-b',
-    order: 52,
+    imageNumber: 52,
     stage: 'seated',
     name: 'Supta Padangusthasana B',
     englishName: 'Reclining Big Toe Pose B (Open to Side)',
@@ -541,7 +560,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'ubhaya-padangusthasana',
-    order: 53,
+    imageNumber: 53,
     stage: 'seated',
     name: 'Ubhaya Padangusthasana',
     englishName: 'Both Big Toes Pose',
@@ -559,7 +578,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'urdhva-mukha-paschimottanasana',
-    order: 54,
+    imageNumber: 54,
     stage: 'seated',
     name: 'Urdhva Mukha Paschimottanasana',
     englishName: 'Upward-Facing Intense West Stretch',
@@ -577,7 +596,7 @@ export const SEATED_POSES = [
   },
   {
     id: 'setu-bandhasana',
-    order: 55,
+    imageNumber: 55,
     stage: 'seated',
     name: 'Setu Bandhasana',
     englishName: 'Bridge Pose (Ashtanga Version)',

@@ -1,14 +1,11 @@
+import { NAMES } from './names.js';
 import { STAGES, STAGE_MAP, AUTHORITATIVE_SOURCES } from './stages.js';
 import { SURYA_FLOWS } from './surya-flows.js';
 import { OPENING_AND_STANDING_POSES } from './poses-opening-standing.js';
 import { SEATED_POSES } from './poses-seated.js';
 import { FINISHING_POSES } from './poses-finishing.js';
 
-const RAW_POSES = [
-  ...OPENING_AND_STANDING_POSES,
-  ...SEATED_POSES,
-  ...FINISHING_POSES,
-];
+const RAW_POSES = [...OPENING_AND_STANDING_POSES, ...SEATED_POSES, ...FINISHING_POSES];
 
 const variationGroups = new Map();
 for (const pose of RAW_POSES) {
@@ -21,13 +18,15 @@ for (const pose of RAW_POSES) {
 }
 
 export const POSES = RAW_POSES.map((pose, index) => {
-  const numStr = String(pose.order).padStart(2, '0');
-  const imageSrc = `assets/poses/${numStr}-${pose.id}.jpg`;
+  const numStr = String(index + 1).padStart(2, '0');
+  const imageSrc = `assets/poses/${String(pose.imageNumber).padStart(2, '0')}-${pose.id}.jpg`;
   const prevPose = index > 0 ? RAW_POSES[index - 1] : null;
   const nextPose = index < RAW_POSES.length - 1 ? RAW_POSES[index + 1] : null;
 
   return {
     ...pose,
+    ...NAMES[pose.id],
+    order: index + 1,
     index,
     orderLabel: numStr,
     stageInfo: STAGE_MAP[pose.stage],
@@ -37,12 +36,16 @@ export const POSES = RAW_POSES.map((pose, index) => {
     nextName: nextPose ? nextPose.name : null,
     nextHebrew: nextPose ? nextPose.hebrewMeaning : null,
     siblings: pose.variationGroup ? variationGroups.get(pose.variationGroup) : [],
-    image: imageSrc,
+    image:
+      typeof ASHTANGA_PREVIEW !== 'undefined' && ASHTANGA_PREVIEW ? ASHTANGA_IMAGES[imageSrc] : imageSrc,
     imageAlt: `${pose.name} — ${pose.englishName} (${pose.hebrewMeaning})`,
   };
 });
 
-export const POSE_BY_ID = Object.fromEntries(POSES.map((p) => [p.id, p]));
+export const POSE_BY_ID = Object.assign(
+  Object.create(null),
+  Object.fromEntries(POSES.map((p) => [p.id, p])),
+);
 
 export function getPosesByStage(stageId) {
   if (!stageId || stageId === 'all') return POSES;

@@ -1,252 +1,93 @@
-import { STAGES, POSE_BY_ID, getPosesByStage } from './data/poses.js';
-import { saveProgress, escapeHtml, shuffleArray } from './state.js';
-
-export function createSequenceController({ state, onOpenPose }) {
-  const ui = {
-    stage: 'all',
-    hideImages: false,
-    targetRun: [],
-    pool: [],
-    slots: [],
-    checked: false,
-  };
-
-  const stageFiltersEl = document.getElementById('seq-stage-filters');
-  const hideImgToggle = document.getElementById('seq-hide-images-toggle');
-  const scorePill = document.getElementById('seq-score-pill');
-  const newBtn = document.getElementById('seq-new-challenge-btn');
-  const workspaceEl = document.getElementById('seq-workspace');
-
-  function renderFilters() {
-    const stages = [
-      { id: 'all', label: 'כל הסדרה' },
-      ...STAGES.filter((s) => getPosesByStage(s.id).length >= 5).map((s) => ({
-        id: s.id,
-        label: s.shortName,
-      })),
-    ];
-    stageFiltersEl.innerHTML = stages
-      .map(
-        (s) =>
-          `<button type="button" class="pill-btn ${ui.stage === s.id ? 'is-active' : ''}" data-seq-stage="${s.id}">${escapeHtml(s.label)}</button>`
-      )
-      .join('');
-
-    hideImgToggle.classList.toggle('is-active', ui.hideImages);
-    hideImgToggle.setAttribute('aria-pressed', String(ui.hideImages));
-    scorePill.textContent = `רצפים נכונים: ${state.sequenceSolved || 0}`;
+import { POSE_BY_ID as poses } from './data/poses.js';
+import { sequences, shuffle } from './catalog.js';
+import { start, event, finish, abandon } from './state.js';
+import { button, selects, stages, photo, pair, focusAt } from './ui.js';
+const mix = (order) => {
+  const ids = shuffle(order);
+  return ids.join() === order.join() ? ids.reverse() : ids;
+};
+export function buildSequence(stage, hide = false, previous = null, retry = null) {
+  const def =
+    retry ||
+    shuffle(sequences.filter((q) => (stage === 'all' || stage === q.stage) && q.key !== previous))[0];
+  const q = { ...def, options: mix(def.order) };
+  if (retry) q.retryOf = retry.retryOf || retry.instance;
+  return start('sequence', [q], { stage, hide, selected: [] });
+}
+export function checkSequence(state) {
+  const s = state.sequence,
+    q = s.questions[0];
+  if (s.closed || s.selected.length !== 5 || new Set(s.selected).size !== 5) return;
+  const correct = q.order.every((id, i) => s.selected[i] === id);
+  s.events.push(event('answer', q, s, { choiceIds: s.selected, result: correct ? 'correct' : 'wrong' }));
+  finish(state, s);
+}
+export function sequenceController(app) {
+  const { state } = app;
+  function screen() {
+    const s = (state.sequence ??= buildSequence('all')),
+      q = s.questions[0];
+    const ok = s.selected.join() === q.order.join();
+    const won = state.sessions.filter(
+      (r) => r.mode === 'sequence' && r.events.some((e) => e.result === 'correct' && !e.retryOf),
+    ).length;
+    return `<section id="view-sequence"><div class="line"><h1>סדר הרצף</h1><span>${won} חמישיות נכונות</span></div>
+   <details class="box collapse"><summary>${stages[s.stage]} · ${s.hide ? 'שמות בלבד' : 'שמות ואיורים'}</summary>
+   <div class="actions">${selects('seq-stage', 'שלב', Object.fromEntries(Object.entries(stages).filter(([k]) => k !== 'opening')), s.stage)}
+   ${button('hide-images', s.hide ? 'הצגת איורים' : 'שמות בלבד')}${button('new-seq', 'החלפת חמישייה')}</div><small>בפתיחה מתרגלים את הספירות בחידון ברכות השמש.</small></details>
+   <p>יש לבחור חמש תנוחות לפי הסדר במגדיר, מימין לשמאל. לחיצה על בחירה מסירה אותה.</p>
+   <div class="slots">${Array.from({ length: 5 }, (_, i) => {
+     const p = poses[s.selected[i]];
+     return p
+       ? button(
+           'remove-seq',
+           `<span>${i + 1}</span>${p.commonNameHe}`,
+           p.id,
+           '',
+           s.closed ? 'disabled' : '',
+         )
+       : `<span>${i + 1}</span>`;
+   }).join('')}</div>
+   ${
+     s.closed
+       ? `<div class="answerbox ${ok ? 'good' : 'bad'}" tabindex="-1" id="seq-result">
+    <h3>${ok ? (q.retryOf ? 'הרצף תוקן' : 'כל החמישייה נכונה!') : 'הסדר הנכון במגדיר'}</h3>
+    <ol>${q.order.map((id) => `<li>${poses[id].commonNameHe}</li>`).join('')}</ol>
+    <div class="actions">${ok ? '' : button('retry-seq', 'תרגול חוזר ללא ניקוד')}${button('new-seq', 'לחמישייה הבאה', '', 'primary')}${button('contact', 'דיווח על הרצף', q.itemId)}</div></div>`
+       : `
+    <div class="actions">${button('check-seq', 'בדיקת הרצף', '', 'primary', s.selected.length < 5 ? 'disabled' : '')}${button('undo-seq', 'ביטול אחרון', '', '', s.selected.length ? '' : 'disabled')}${q.retryOf ? '<small>תרגול תיקון</small>' : ''}</div>
+    <div class="seqcards">${q.options.map((id) => button('pick-seq', (s.hide ? '' : photo(poses[id], '')) + pair(poses[id], state), id, '', `aria-pressed="${s.selected.includes(id)}"`)).join('')}</div>`
+   }</section>`;
   }
-
-  function newChallenge() {
-    const source = getPosesByStage(ui.stage);
-    const runLen = Math.min(5, source.length);
-    const maxStart = Math.max(0, source.length - runLen);
-    const startIdx = Math.floor(Math.random() * (maxStart + 1));
-    ui.targetRun = source.slice(startIdx, startIdx + runLen);
-
-    let scrambled = shuffleArray(ui.targetRun);
-    if (runLen > 2 && scrambled.every((p, i) => p.id === ui.targetRun[i].id)) {
-      [scrambled[0], scrambled[1]] = [scrambled[1], scrambled[0]];
-    }
-    ui.pool = scrambled;
-    ui.slots = [];
-    ui.checked = false;
-    renderFilters();
-    renderWorkspace();
+  function action(a, v) {
+    const s = state.sequence,
+      q = s.questions[0];
+    if (a === 'new-seq' || a === 'seq-stage') {
+      if (!s.closed && s.selected.length && !confirm('להחליף את החמישייה ולוותר על הבחירות?')) {
+        app.render();
+        return;
+      }
+      if (!s.closed) abandon(state, s);
+      state.sequence = buildSequence(a === 'seq-stage' ? v : s.stage, s.hide, q.key);
+    } else if (a === 'hide-images') s.hide = !s.hide;
+    else if (s.closed && a === 'retry-seq') state.sequence = buildSequence(s.stage, s.hide, null, q);
+    else if (s.closed) return;
+    else if (a === 'check-seq') {
+      checkSequence(state);
+      app.update();
+    } else if (a === 'undo-seq') s.selected.pop();
+    else if (q.order.includes(v))
+      s.selected = s.selected.includes(v) ? s.selected.filter((id) => id !== v) : [...s.selected, v];
+    app.save();
+    app.render();
+    if (a === 'check-seq') focusAt('#seq-result');
+    else if (a === 'pick-seq' || a === 'remove-seq')
+      focusAt(
+        s.selected.length === 5
+          ? '[data-action="check-seq"]'
+          : `[data-action="pick-seq"][data-value="${v}"]`,
+      );
+    else if (a === 'undo-seq') focusAt('[data-action="undo-seq"]');
   }
-
-  function renderWorkspace() {
-    if (ui.targetRun.length === 0) return;
-    const first = ui.targetRun[0];
-    const last = ui.targetRun[ui.targetRun.length - 1];
-    const anchorBefore = first.prevId ? POSE_BY_ID[first.prevId] : null;
-    const allFilled = ui.slots.length === ui.targetRun.length;
-    const allCorrect = ui.checked && ui.targetRun.every((p, i) => ui.slots[i] === p.id);
-
-    const anchorText = anchorBefore
-      ? `המקטע מתחיל מיד אחרי: <strong dir="ltr">#${anchorBefore.orderLabel} ${escapeHtml(anchorBefore.name)}</strong>`
-      : `המקטע פותח את הסדרה הראשונה מהתנוחה הראשונה (#01)`;
-
-    const slotsHtml = ui.targetRun
-      .map((targetPose, i) => {
-        const chosenId = ui.slots[i];
-        const chosenPose = chosenId ? POSE_BY_ID[chosenId] : null;
-        let stateClass = '';
-        if (chosenPose) stateClass = 'is-filled';
-        if (ui.checked && chosenPose) {
-          stateClass = chosenPose.id === targetPose.id ? 'is-correct' : 'is-wrong';
-        }
-        return `
-          <button type="button" class="seq-slot ${stateClass}" data-slot-idx="${i}" ${!chosenPose || ui.checked ? 'disabled' : ''} title="${chosenPose && !ui.checked ? 'לחצו להסרה מהמקום' : ''}">
-            <span class="seq-slot-num">מיקום ${i + 1} (#${targetPose.orderLabel})</span>
-            ${
-              chosenPose
-                ? `
-                  ${!ui.hideImages ? `<img class="seq-card-thumb" src="${escapeHtml(chosenPose.image)}" alt="${escapeHtml(chosenPose.imageAlt)}" width="140" height="105">` : ''}
-                  <strong style="font-size:0.86rem;line-height:1.25" dir="ltr">${escapeHtml(chosenPose.name)}</strong>
-                  <span style="font-size:0.75rem;color:var(--ink-muted)">${escapeHtml(chosenPose.hebrewMeaning)}</span>
-                `
-                : `<span style="font-size:0.82rem;color:var(--ink-muted)">בחרו תנוחה</span>`
-            }
-          </button>`;
-      })
-      .join('');
-
-    const poolHtml = ui.pool
-      .map((p) => {
-        const used = ui.slots.includes(p.id);
-        return `
-          <button type="button" class="seq-card" data-pool-id="${p.id}" ${used || ui.checked ? 'disabled' : ''}>
-            ${!ui.hideImages ? `<img class="seq-card-thumb" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.imageAlt)}" width="180" height="135">` : ''}
-            <strong style="font-size:0.9rem" dir="ltr">${escapeHtml(p.name)}</strong>
-            <span style="font-size:0.76rem;color:var(--ink-muted)" dir="ltr">${escapeHtml(p.englishName)}</span>
-            <span style="font-size:0.76rem;color:var(--ink-secondary)">${escapeHtml(p.hebrewMeaning)}</span>
-          </button>`;
-      })
-      .join('');
-
-    let resultBanner = '';
-    if (ui.checked) {
-      if (allCorrect) {
-        resultBanner = `
-          <div class="quiz-feedback is-correct" style="margin-block-start:0">
-            <div class="quiz-feedback-head" style="margin-block-end:6px">
-              <span class="quiz-feedback-verdict">מושלם! הרצף מסודר בדיוק לפי הסדרה הראשונה ✨</span>
-              <button type="button" class="btn btn-primary btn-sm" id="seq-next-btn">לאתגר הבא ←</button>
-            </div>
-            <p style="font-size:0.88rem;color:var(--ink-secondary)">
-              ${ui.targetRun.map((p) => `<span dir="ltr">#${p.orderLabel} ${escapeHtml(p.name)}</span>`).join(' ← ')}
-            </p>
-          </div>`;
-      } else {
-        resultBanner = `
-          <div class="quiz-feedback is-wrong" style="margin-block-start:0">
-            <div class="quiz-feedback-head" style="margin-block-end:8px">
-              <span class="quiz-feedback-verdict">כמעט! הנה הסדר המדויק של חמישיית התנוחות:</span>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" class="btn btn-secondary btn-sm" id="seq-retry-same-btn">נסה שוב אותו מקטע</button>
-                <button type="button" class="btn btn-primary btn-sm" id="seq-next-btn">אתגר חדש ←</button>
-              </div>
-            </div>
-            <div class="missed-list" style="justify-content:flex-start;margin:0">
-              ${ui.targetRun
-                .map(
-                  (p) =>
-                    `<button type="button" class="pill-btn" data-seq-open-pose="${p.id}" dir="ltr">#${p.orderLabel} ${escapeHtml(p.name)}</button>`
-                )
-                .join('')}
-            </div>
-          </div>`;
-      }
-    }
-
-    workspaceEl.innerHTML = `
-      <div class="seq-context-banner">
-        <div>
-          <span class="stage-badge stage-${first.stage}" style="margin-inline-end:8px">מקטע ${first.order} עד ${last.order}</span>
-          <span style="font-size:0.9rem;color:var(--ink-secondary)">${anchorText}</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-ghost btn-sm" id="seq-clear-btn" ${ui.slots.length === 0 || ui.checked ? 'disabled' : ''}>נקה בחירה</button>
-          <button type="button" class="btn btn-primary btn-sm" id="seq-check-btn" ${!allFilled || ui.checked ? 'disabled' : ''}>בדוק סדר</button>
-        </div>
-      </div>
-
-      ${resultBanner}
-
-      <div>
-        <h2 style="font-size:0.96rem;color:var(--ink-secondary);margin-block-end:8px">הסדר שבחרתם (לחצו על משבצת מלאה כדי להסיר):</h2>
-        <div class="seq-slots-grid">${slotsHtml}</div>
-      </div>
-
-      <div>
-        <h2 style="font-size:0.96rem;color:var(--ink-secondary);margin-block-end:8px">לחצו על התנוחות לפי סדר הופעתן ברצף:</h2>
-        <div class="seq-pool-grid">${poolHtml}</div>
-      </div>
-    `;
-  }
-
-  stageFiltersEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-seq-stage]');
-    if (!btn) return;
-    ui.stage = btn.dataset.seqStage;
-    newChallenge();
-  });
-
-  hideImgToggle.addEventListener('click', () => {
-    ui.hideImages = !ui.hideImages;
-    renderFilters();
-    renderWorkspace();
-  });
-
-  newBtn.addEventListener('click', () => newChallenge());
-
-  workspaceEl.addEventListener('click', (e) => {
-    const poolBtn = e.target.closest('[data-pool-id]');
-    if (poolBtn && !ui.checked) {
-      const id = poolBtn.dataset.poolId;
-      if (!ui.slots.includes(id) && ui.slots.length < ui.targetRun.length) {
-        ui.slots.push(id);
-        renderWorkspace();
-      }
-      return;
-    }
-
-    const slotBtn = e.target.closest('[data-slot-idx]');
-    if (slotBtn && !ui.checked) {
-      const idx = Number(slotBtn.dataset.slotIdx);
-      if (idx >= 0 && idx < ui.slots.length) {
-        ui.slots.splice(idx, 1);
-        renderWorkspace();
-      }
-      return;
-    }
-
-    if (e.target.closest('#seq-clear-btn')) {
-      ui.slots = [];
-      renderWorkspace();
-      return;
-    }
-
-    if (e.target.closest('#seq-check-btn')) {
-      if (ui.slots.length !== ui.targetRun.length) return;
-      ui.checked = true;
-      const ok = ui.targetRun.every((p, i) => ui.slots[i] === p.id);
-      if (ok) {
-        state.sequenceSolved = (state.sequenceSolved || 0) + 1;
-        saveProgress(state);
-        renderFilters();
-      }
-      renderWorkspace();
-      return;
-    }
-
-    if (e.target.closest('#seq-retry-same-btn')) {
-      ui.slots = [];
-      ui.checked = false;
-      renderWorkspace();
-      return;
-    }
-
-    if (e.target.closest('#seq-next-btn')) {
-      newChallenge();
-      return;
-    }
-
-    const openPose = e.target.closest('[data-seq-open-pose]');
-    if (openPose) {
-      onOpenPose(openPose.dataset.seqOpenPose);
-    }
-  });
-
-  renderFilters();
-
-  return {
-    ensureStarted: () => {
-      if (ui.targetRun.length === 0) newChallenge();
-    },
-    refresh: () => {
-      renderFilters();
-    },
-  };
+  return { screen, action };
 }

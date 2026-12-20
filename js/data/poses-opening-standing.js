@@ -2,7 +2,7 @@ export const OPENING_AND_STANDING_POSES = [
   // ==================== STAGE 1: OPENING & SUN SALUTATION POSTURES (1–7) ====================
   {
     id: 'samasthiti',
-    order: 1,
+    imageNumber: 1,
     stage: 'opening',
     name: 'Samasthiti',
     englishName: 'Equal Standing Pose',
@@ -21,7 +21,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'urdhva-hastasana',
-    order: 2,
+    imageNumber: 2,
     stage: 'opening',
     name: 'Urdhva Hastasana',
     englishName: 'Upward Salute',
@@ -40,7 +40,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'uttanasana',
-    order: 3,
+    imageNumber: 3,
     stage: 'opening',
     name: 'Uttanasana',
     englishName: 'Standing Forward Fold',
@@ -59,7 +59,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'ardha-uttanasana',
-    order: 4,
+    imageNumber: 4,
     stage: 'opening',
     name: 'Ardha Uttanasana',
     englishName: 'Half Standing Forward Fold',
@@ -78,7 +78,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'chaturanga-dandasana',
-    order: 5,
+    imageNumber: 5,
     stage: 'opening',
     name: 'Chaturanga Dandasana',
     englishName: 'Four-Limbed Staff Pose',
@@ -97,7 +97,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'urdhva-mukha-svanasana',
-    order: 6,
+    imageNumber: 6,
     stage: 'opening',
     name: 'Urdhva Mukha Svanasana',
     englishName: 'Upward-Facing Dog',
@@ -116,7 +116,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'adho-mukha-svanasana',
-    order: 7,
+    imageNumber: 7,
     stage: 'opening',
     name: 'Adho Mukha Svanasana',
     englishName: 'Downward-Facing Dog',
@@ -137,7 +137,7 @@ export const OPENING_AND_STANDING_POSES = [
   // ==================== STAGE 2: STANDING SEQUENCE (8–25) ====================
   {
     id: 'padangusthasana',
-    order: 8,
+    imageNumber: 8,
     stage: 'standing',
     name: 'Padangusthasana',
     englishName: 'Big Toe Pose',
@@ -155,7 +155,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'padahastasana',
-    order: 9,
+    imageNumber: 9,
     stage: 'standing',
     name: 'Padahastasana',
     englishName: 'Hands Under Feet Pose',
@@ -173,7 +173,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'utthita-trikonasana',
-    order: 10,
+    imageNumber: 10,
     stage: 'standing',
     name: 'Utthita Trikonasana',
     englishName: 'Extended Triangle Pose',
@@ -194,7 +194,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'parivrtta-trikonasana',
-    order: 11,
+    imageNumber: 11,
     stage: 'standing',
     name: 'Parivrtta Trikonasana',
     englishName: 'Revolved Triangle Pose',
@@ -215,7 +215,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'utthita-parsvakonasana',
-    order: 12,
+    imageNumber: 12,
     stage: 'standing',
     name: 'Utthita Parsvakonasana',
     englishName: 'Extended Side Angle Pose',
@@ -236,7 +236,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'parivrtta-parsvakonasana',
-    order: 13,
+    imageNumber: 13,
     stage: 'standing',
     name: 'Parivrtta Parsvakonasana',
     englishName: 'Revolved Side Angle Pose',
@@ -257,7 +257,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'prasarita-padottanasana-a',
-    order: 14,
+    imageNumber: 14,
     stage: 'standing',
     name: 'Prasarita Padottanasana A',
     englishName: 'Wide-Legged Forward Fold A',
@@ -278,7 +278,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'prasarita-padottanasana-b',
-    order: 15,
+    imageNumber: 15,
     stage: 'standing',
     name: 'Prasarita Padottanasana B',
     englishName: 'Wide-Legged Forward Fold B',
@@ -299,7 +299,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'prasarita-padottanasana-c',
-    order: 16,
+    imageNumber: 16,
     stage: 'standing',
     name: 'Prasarita Padottanasana C',
     englishName: 'Wide-Legged Forward Fold C',
@@ -320,7 +320,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'prasarita-padottanasana-d',
-    order: 17,
+    imageNumber: 17,
     stage: 'standing',
     name: 'Prasarita Padottanasana D',
     englishName: 'Wide-Legged Forward Fold D',
@@ -341,7 +341,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'parsvottanasana',
-    order: 18,
+    imageNumber: 18,
     stage: 'standing',
     name: 'Parsvottanasana',
     englishName: 'Intense Side Stretch / Pyramid Pose',
@@ -359,7 +359,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'utthita-hasta-padangusthasana-a',
-    order: 19,
+    imageNumber: 19,
     stage: 'standing',
     name: 'Utthita Hasta Padangusthasana A',
     englishName: 'Extended Hand-to-Big-Toe Pose A',
@@ -380,7 +380,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'utthita-hasta-padangusthasana-b',
-    order: 20,
+    imageNumber: 20,
     stage: 'standing',
     name: 'Utthita Hasta Padangusthasana B',
     englishName: 'Extended Hand-to-Big-Toe Pose B',
@@ -401,7 +401,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'utthita-hasta-padangusthasana-c',
-    order: 21,
+    imageNumber: 21,
     stage: 'standing',
     name: 'Utthita Hasta Padangusthasana C/D',
     englishName: 'Extended Leg Balance (Hands on Hips)',
@@ -422,7 +422,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'ardha-baddha-padmottanasana',
-    order: 22,
+    imageNumber: 22,
     stage: 'standing',
     name: 'Ardha Baddha Padmottanasana',
     englishName: 'Half Bound Lotus Standing Forward Fold',
@@ -440,7 +440,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'utkatasana',
-    order: 23,
+    imageNumber: 23,
     stage: 'standing',
     name: 'Utkatasana',
     englishName: 'Fierce / Chair Pose',
@@ -458,7 +458,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'virabhadrasana-a',
-    order: 24,
+    imageNumber: 24,
     stage: 'standing',
     name: 'Virabhadrasana A',
     englishName: 'Warrior I Pose',
@@ -479,7 +479,7 @@ export const OPENING_AND_STANDING_POSES = [
   },
   {
     id: 'virabhadrasana-b',
-    order: 25,
+    imageNumber: 25,
     stage: 'standing',
     name: 'Virabhadrasana B',
     englishName: 'Warrior II Pose',

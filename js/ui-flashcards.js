@@ -1,378 +1,107 @@
-import { POSES, STAGES, POSE_BY_ID, getPosesByStage } from './data/poses.js';
-import {
-  isPoseMastered,
-  isPoseNeedsReview,
-  setMastered,
-  markNeedsReview,
-  escapeHtml,
-  shuffleArray,
-} from './state.js';
+import { POSES, POSE_BY_ID as poses } from './data/poses.js';
+import { shuffle, tasks, textOnly, clue } from './catalog.js';
+import { ratings } from './learning.js';
+import { event } from './state.js';
+import { include, statuses } from './ui-guide.js';
+import { esc, button, selects, stages, photo, pair, empty, meter, focusAt } from './ui.js';
 
-export function createFlashcardsController({ state, onProgressChange, onOpenPose }) {
-  const ui = {
-    stage: 'all',
-    mastery: 'all',
-    promptMode: 'visual', // 'visual' | 'name' | 'next'
-    shuffled: false,
-    deck: [],
-    idx: 0,
-    flipped: false,
-    hintShown: false,
-  };
-
-  const stageFiltersEl = document.getElementById('fc-stage-filters');
-  const masteryFiltersEl = document.getElementById('fc-mastery-filters');
-  const promptModesEl = document.getElementById('fc-prompt-modes');
-  const orderSeqBtn = document.getElementById('fc-order-seq');
-  const orderShuffleBtn = document.getElementById('fc-order-shuffle');
-  const counterEl = document.getElementById('fc-counter');
-  const fillEl = document.getElementById('fc-progress-fill');
-  const emptyEl = document.getElementById('fc-empty');
-  const cardEl = document.getElementById('fc-card');
-  const frontEl = document.getElementById('fc-front');
-  const backEl = document.getElementById('fc-back');
-  const prevBtn = document.getElementById('fc-prev-btn');
-  const nextBtn = document.getElementById('fc-next-btn');
-  const openDetailBtn = document.getElementById('fc-open-detail-btn');
-
-  function getBasePool() {
-    let list = getPosesByStage(ui.stage);
-    if (ui.promptMode === 'next') {
-      list = list.filter((p) => Boolean(p.nextId));
-    }
-    if (ui.mastery === 'mastered') {
-      list = list.filter((p) => isPoseMastered(state, p.id));
-    } else if (ui.mastery === 'review') {
-      list = list.filter((p) => !isPoseMastered(state, p.id));
-    }
-    return list;
+export function deckFor(c, state, stats) {
+  return POSES.filter(
+    (p) =>
+      (c.stage === 'all' || c.stage === p.stage) &&
+      include(p, c.filter, state, stats) &&
+      (c.mode !== 'next' || tasks['next:' + p.id]),
+  );
+}
+const initial = () => ({
+  stage: 'all',
+  filter: 'all',
+  mode: 'visual',
+  order: 'series',
+  ids: [],
+  id: null,
+  flipped: false,
+});
+export function cardsController(app) {
+  const { state } = app;
+  function rebuild(next) {
+    const c = (state.cards ??= initial());
+    const available = deckFor(c, state, app.stats()).map((p) => p.id);
+    if (c.order === 'shuffle') {
+      const kept = c.ids.filter((id) => available.includes(id));
+      c.ids = [...kept, ...shuffle(available.filter((id) => !kept.includes(id)))];
+    } else c.ids = available;
+    const id = c.ids.includes(next) ? next : c.ids.includes(c.id) ? c.id : c.ids[0];
+    if (id !== c.id) c.flipped = false;
+    c.id = id;
+    return c;
   }
-
-  function rebuildDeck(keepCurrentId = false) {
-    const prevId = keepCurrentId && ui.deck[ui.idx] ? ui.deck[ui.idx].id : null;
-    const pool = getBasePool();
-    ui.deck = ui.shuffled ? shuffleArray(pool) : [...pool];
-    if (prevId) {
-      const found = ui.deck.findIndex((p) => p.id === prevId);
-      ui.idx = found >= 0 ? found : 0;
-    } else {
-      ui.idx = 0;
+  function screen() {
+    const c = rebuild(),
+      p = poses[c.id],
+      i = c.ids.indexOf(c.id),
+      n = c.ids.length,
+      answer = c.mode === 'next' ? poses[p?.nextId] : p;
+    const opts = `<details class="box collapse" ${p ? '' : 'open'}><summary>${stages[c.stage]} · ${statuses[c.filter]} · ${{ visual: 'מתמונה לשם', name: 'משם לתמונה', next: 'מה בא אחרי?' }[c.mode]}</summary><div class="actions">
+   ${selects('fc-stage', 'שלב', stages, c.stage)}${selects('fc-filter', 'מצב', statuses, c.filter)}
+   ${selects('fc-mode', 'כיוון', { visual: 'מתמונה לשם', name: 'משם לתמונה', next: 'הבאה במגדיר' }, c.mode)}
+   ${selects('fc-order', 'סדר', { series: 'לפי הסדרה', shuffle: 'ערבוב' }, c.order)}</div></details>`;
+    return `<section class="narrow" id="view-flashcards"><div class="line"><h1>כרטיסיות</h1><span>${n ? i + 1 : 0} מתוך ${n}</span></div>${meter(i + 1, n || 1)}${opts}
+   ${
+     p
+       ? `<article class="box flash" id="fc-card">
+    <div class="eyebrow">${c.flipped ? 'התשובה' : c.mode === 'next' ? 'מה מגיע מיד אחרי התנוחה במגדיר?' : c.mode === 'visual' ? 'מה שם התנוחה?' : 'איך נראית התנוחה?'}</div>
+    ${
+      c.flipped
+        ? `${photo(answer)}${pair(answer, state)}<small>${answer.transliterationHe} · ${answer.hebrewMeaning}</small>
+    <h3>כמה זכרתי לפני החשיפה?</h3>
+    <div class="rates">${ratings.map((r, i) => button('rate', `${i} · ${r}<small>${['בסוף הסבב', 'מחר', 'בעוד 3 ימים', 'בעוד שבוע'][i]}</small>`, i)).join('')}</div>
+    <small>דירוג עצמי קובע חזרות בלבד. טעות בחידון מקדימה חזרה.</small>
+    <div class="actions">${button('pose', 'פרטי התנוחה', answer.id, 'quiet')}${button('write', 'הערה לעצמי', answer.id, 'quiet')}${button('contact', 'דיווח', answer.id, 'quiet')}</div>`
+        : `${c.mode !== 'name' ? photo(p, 'איור ללימוד') : ''}${c.mode !== 'visual' ? pair(p, state) : ''}
+    ${c.mode === 'visual' && textOnly.has(p.id) ? `<p>${esc(clue(p))}</p>` : ''}
+    ${button('flip', 'חשיפת התשובה', '', 'primary')}`
     }
-    ui.flipped = false;
-    ui.hintShown = false;
-    render();
+    <div class="line">${button('step-card', '→ הקודמת', '-1')}${button('step-card', 'הבאה ←', '1')}</div></article>`
+       : empty('אין כרטיסיות במסנן הזה', button('all-cards', 'לכל הכרטיסיות'))
+   }
+    ${c.undo ? button('undo-rate', 'ביטול הדירוג האחרון', '', 'quiet') : ''}
+    </section>`;
   }
-
-  function renderFilters() {
-    const stages = [
-      { id: 'all', label: 'כל הסדרה' },
-      ...STAGES.map((s) => ({ id: s.id, label: s.shortName })),
-    ];
-    stageFiltersEl.innerHTML = stages
-      .map(
-        (s) =>
-          `<button type="button" class="pill-btn ${ui.stage === s.id ? 'is-active' : ''}" data-fc-stage="${s.id}">${escapeHtml(s.label)}</button>`
-      )
-      .join('');
-
-    const stagePool = getPosesByStage(ui.stage);
-    const masteredN = stagePool.filter((p) => isPoseMastered(state, p.id)).length;
-    const reviewN = stagePool.length - masteredN;
-    const masteryOpts = [
-      { id: 'all', label: `הכל (${stagePool.length})` },
-      { id: 'review', label: `דורשות תרגול (${reviewN})` },
-      { id: 'mastered', label: `נשלטות (${masteredN})` },
-    ];
-    masteryFiltersEl.innerHTML = masteryOpts
-      .map(
-        (m) =>
-          `<button type="button" class="pill-btn ${ui.mastery === m.id ? 'is-active' : ''}" data-fc-mastery="${m.id}">${escapeHtml(m.label)}</button>`
-      )
-      .join('');
-
-    orderSeqBtn.classList.toggle('is-active', !ui.shuffled);
-    orderShuffleBtn.classList.toggle('is-active', ui.shuffled);
+  function action(a, v) {
+    const c = state.cards,
+      i = c.ids.indexOf(c.id),
+      q = tasks[{ visual: 'visual', name: 'meaning', next: 'next' }[c.mode] + ':' + c.id];
+    if (a.startsWith('fc-')) {
+      c[a.slice(3)] = v;
+      c.flipped = false;
+      c.ids = [];
+      c.id = null;
+    } else if (a === 'all-cards') state.cards = initial();
+    else if (a === 'step-card') {
+      c.id = c.ids[(i + Number(v) + c.ids.length) % c.ids.length];
+      c.flipped = false;
+    } else if (a === 'flip' && q) c.flipped = true;
+    else if (a === 'rate' && c.flipped) {
+      const e = event('self_rating', q, null, { rating: Number(v) });
+      c.undo = { event: e.eventId, id: c.id, key: q.key };
+      state.journal.push(e);
+      c.flipped = false;
+      app.update();
+      rebuild(c.ids[(i + 1) % c.ids.length]);
+    } else if (a === 'undo-rate' && c.undo) {
+      state.journal.push(event('undo_rating', tasks[c.undo.key], null, { undoOf: c.undo.event }));
+      app.update();
+      rebuild(c.undo.id);
+      c.flipped = true;
+      c.undo = null;
+    } else return;
+    app.save();
+    app.render();
+    if (a.startsWith('fc-')) {
+      document.querySelector('#view-flashcards details').open = true;
+      focusAt('#' + a);
+    } else focusAt(c.flipped ? '[data-action="rate"]' : '[data-action="flip"]');
   }
-
-  function renderCard() {
-    if (ui.deck.length === 0) {
-      emptyEl.hidden = false;
-      cardEl.hidden = true;
-      counterEl.textContent = '0 / 0';
-      fillEl.style.width = '0%';
-      prevBtn.disabled = true;
-      nextBtn.disabled = true;
-      openDetailBtn.disabled = true;
-      return;
-    }
-
-    emptyEl.hidden = true;
-    cardEl.hidden = false;
-    prevBtn.disabled = false;
-    nextBtn.disabled = false;
-    openDetailBtn.disabled = false;
-
-    const pose = ui.deck[ui.idx];
-    const mastered = isPoseMastered(state, pose.id);
-    const review = isPoseNeedsReview(state, pose.id);
-    const statusLabel = mastered ? 'נשלטת ✓' : review ? 'לעוד חזרה' : 'חדשה';
-    const statusClass = mastered ? 'btn-success' : review ? 'btn-warn' : 'btn-ghost';
-
-    counterEl.textContent = `${ui.idx + 1} / ${ui.deck.length}`;
-    fillEl.style.width = `${Math.round(((ui.idx + 1) / ui.deck.length) * 100)}%`;
-
-    let frontStimulus = '';
-    let frontQuestion = '';
-    let hintText = '';
-
-    if (ui.promptMode === 'visual') {
-      frontStimulus = `
-        <div class="fc-media-box">
-          <img src="${escapeHtml(pose.image)}" alt="תנוחת אשטנגה לזיהוי" width="600" height="450">
-          <span class="pose-num-badge">#${pose.orderLabel}</span>
-          ${pose.variationLabel ? `<span class="pose-var-badge" dir="ltr">${escapeHtml(pose.variationLabel)}</span>` : ''}
-        </div>`;
-      frontQuestion = 'איזו תנוחה זו? נסו לזכור את שמה, משמעותה ומה מגיע אחריה ברצף.';
-      hintText = `שלב: ${pose.stageInfo.name} • משמעות: ${pose.hebrewMeaning} (${pose.englishName})`;
-    } else if (ui.promptMode === 'name') {
-      frontStimulus = `
-        <div class="fc-prompt-banner">
-          <span class="stage-badge stage-${pose.stage}" style="margin-block-end:10px">#${pose.orderLabel} • ${escapeHtml(pose.stageInfo.shortName)}</span>
-          <div class="fc-prompt-sanskrit" dir="ltr">${escapeHtml(pose.name)}</div>
-          <div class="fc-prompt-lat" dir="ltr">${escapeHtml(pose.englishName)}</div>
-        </div>`;
-      frontQuestion = 'דמיינו איך נראה המנח, מה משמעות השם ואיזו תנוחה מגיעה אחריו ברצף.';
-      hintText = `משמעות בעברית: ${pose.hebrewMeaning} • דרישטי: ${pose.drishti.hebrew}`;
-    } else {
-      frontStimulus = `
-        <div class="fc-media-box">
-          <img src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" width="600" height="450">
-          <span class="pose-num-badge">#${pose.orderLabel}</span>
-        </div>
-        <div style="margin-block-end:12px">
-          <div class="pose-primary-name" style="font-size:1.32rem" dir="ltr">${escapeHtml(pose.name)}</div>
-          <div class="pose-english-sub" dir="ltr">${escapeHtml(pose.englishName)}</div>
-          <div style="font-size:0.9rem;color:var(--ink-secondary)">${escapeHtml(pose.hebrewMeaning)}</div>
-        </div>`;
-      frontQuestion = 'איזו תנוחה מגיעה מיד אחרי תנוחה זו ברצף הסדרה הראשונה?';
-      const nextPose = pose.nextId ? POSE_BY_ID[pose.nextId] : null;
-      hintText = nextPose
-        ? `שלב הבא: ${nextPose.stageInfo.name} • משמעות: ${nextPose.hebrewMeaning} (${nextPose.englishName})`
-        : 'זוהי התנוחה האחרונה בסדרה.';
-    }
-
-    frontEl.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-end:12px">
-        <span class="stage-badge stage-${pose.stage}">${escapeHtml(pose.stageInfo.name)}</span>
-        <span class="btn btn-sm ${statusClass}" style="pointer-events:none">${statusLabel}</span>
-      </div>
-      ${frontStimulus}
-      <div class="fc-front-footer">
-        <p style="color:var(--ink-secondary);font-size:0.93rem;max-width:46ch">${frontQuestion}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-ghost btn-sm" id="fc-hint-btn">רמז</button>
-          <button type="button" class="btn btn-primary" id="fc-flip-btn">חשוף תשובה</button>
-        </div>
-      </div>
-      <div class="fc-hint-box" id="fc-hint-box" ${ui.hintShown ? '' : 'hidden'}>
-        <strong>רמז:</strong> ${escapeHtml(hintText)}
-      </div>
-    `;
-
-    const nextPoseObj = pose.nextId ? POSE_BY_ID[pose.nextId] : null;
-    const actionBar = (isBottom = false) => `
-      <div class="fc-action-bar ${isBottom ? 'fc-action-bar-bottom' : ''}">
-        <button type="button" class="btn btn-ghost btn-sm" data-fc-action="unflip">חזור לחזית</button>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-warn btn-sm" data-fc-action="review">לעוד חזרה</button>
-          <button type="button" class="btn btn-success btn-sm" data-fc-action="master">שולט/ת בתנוחה ✓</button>
-        </div>
-      </div>`;
-
-    const nextHighlight = nextPoseObj
-      ? `
-        <div class="detail-info-card" style="margin-block-start:12px;border-color:var(--accent);background:var(--accent-soft)">
-          <div class="detail-info-label" style="color:var(--accent)">מה בא אחריה ברצף (#${nextPoseObj.orderLabel}):</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <div>
-              <strong style="font-size:1.06rem" dir="ltr">${escapeHtml(nextPoseObj.name)}</strong>
-              <span style="color:var(--ink-secondary);margin-inline-start:6px">${escapeHtml(nextPoseObj.hebrewMeaning)}</span>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-fc-open-pose="${nextPoseObj.id}">צפה בתנוחה הבאה</button>
-          </div>
-        </div>`
-      : `<div class="detail-info-card" style="margin-block-start:12px">זוהי התנוחה החותמת את הסדרה הראשונה ✨</div>`;
-
-    backEl.innerHTML = `
-      ${actionBar(false)}
-      ${ui.promptMode === 'name' ? `
-        <div class="fc-media-box" style="max-height:260px">
-          <img src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" width="520" height="390">
-        </div>` : ''}
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-end:6px">
-        <span class="stage-badge stage-${pose.stage}">#${pose.orderLabel} • ${escapeHtml(pose.stageInfo.shortName)}</span>
-        ${pose.variationLabel ? `<span class="stage-badge" style="background:var(--accent-soft);color:var(--accent)" dir="ltr">${escapeHtml(pose.variationLabel)}</span>` : ''}
-      </div>
-      <h2 class="pose-primary-name" style="font-size:1.55rem;margin-block-end:2px" dir="ltr">${escapeHtml(pose.name)}</h2>
-      <div class="pose-english-sub" style="margin-block-end:12px;font-size:0.95rem" dir="ltr">${escapeHtml(pose.englishName)}</div>
-      <div class="etymology-box" style="margin-block-end:12px">
-        <div class="etymology-label">משמעות השם</div>
-        <div class="etymology-meaning">${escapeHtml(pose.hebrewMeaning)}</div>
-        <div class="etymology-parts">${escapeHtml(pose.etymology)}</div>
-      </div>
-      ${pose.vinyasaRole ? `<div class="variation-box" style="margin-block-end:12px;font-size:0.88rem"><strong>בברכות השמש:</strong> ${escapeHtml(pose.vinyasaRole)}</div>` : ''}
-      ${pose.variationDiff ? `<div class="variation-box" style="margin-block-end:12px;font-size:0.88rem"><strong>הבחנת הווריאציה:</strong> ${escapeHtml(pose.variationDiff)}</div>` : ''}
-      <ul class="detail-cues-list" style="margin-block-end:10px">
-        ${pose.visualCues.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
-      </ul>
-      <div style="font-size:0.86rem;color:var(--ink-secondary)">
-        <strong>דרישטי (מבט):</strong> ${escapeHtml(pose.drishti.hebrew)} (<span dir="ltr">${escapeHtml(pose.drishti.sanskrit)}</span>) • <strong>נשימות:</strong> ${escapeHtml(pose.breaths)}
-      </div>
-      ${nextHighlight}
-      ${actionBar(true)}
-    `;
-
-    frontEl.hidden = ui.flipped;
-    backEl.hidden = !ui.flipped;
-  }
-
-  function render() {
-    renderFilters();
-    renderCard();
-  }
-
-  function step(delta) {
-    if (ui.deck.length === 0) return;
-    ui.idx = (ui.idx + delta + ui.deck.length) % ui.deck.length;
-    ui.flipped = false;
-    ui.hintShown = false;
-    renderCard();
-  }
-
-  function flip() {
-    if (ui.deck.length === 0) return;
-    ui.flipped = !ui.flipped;
-    renderCard();
-  }
-
-  stageFiltersEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-fc-stage]');
-    if (!btn) return;
-    ui.stage = btn.dataset.fcStage;
-    rebuildDeck(false);
-  });
-
-  masteryFiltersEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-fc-mastery]');
-    if (!btn) return;
-    ui.mastery = btn.dataset.fcMastery;
-    rebuildDeck(false);
-  });
-
-  promptModesEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-fc-mode]');
-    if (!btn) return;
-    ui.promptMode = btn.dataset.fcMode;
-    promptModesEl.querySelectorAll('.pill-btn').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.fcMode === ui.promptMode);
-    });
-    rebuildDeck(true);
-  });
-
-  orderSeqBtn.addEventListener('click', () => {
-    ui.shuffled = false;
-    rebuildDeck(false);
-  });
-
-  orderShuffleBtn.addEventListener('click', () => {
-    ui.shuffled = true;
-    rebuildDeck(false);
-  });
-
-  cardEl.addEventListener('click', (e) => {
-    if (e.target.closest('#fc-hint-btn')) {
-      ui.hintShown = !ui.hintShown;
-      const box = cardEl.querySelector('#fc-hint-box');
-      if (box) box.hidden = !ui.hintShown;
-      return;
-    }
-    if (e.target.closest('#fc-flip-btn')) {
-      flip();
-      return;
-    }
-    const openNext = e.target.closest('[data-fc-open-pose]');
-    if (openNext) {
-      onOpenPose(openNext.dataset.fcOpenPose);
-      return;
-    }
-    const act = e.target.closest('[data-fc-action]');
-    if (act) {
-      const pose = ui.deck[ui.idx];
-      if (!pose) return;
-      const type = act.dataset.fcAction;
-      if (type === 'unflip') {
-        ui.flipped = false;
-        renderCard();
-      } else if (type === 'master') {
-        setMastered(state, pose.id, true);
-        onProgressChange();
-        if (ui.mastery === 'review') {
-          rebuildDeck(false);
-        } else {
-          step(1);
-          renderFilters();
-        }
-      } else if (type === 'review') {
-        markNeedsReview(state, pose.id);
-        onProgressChange();
-        if (ui.mastery === 'mastered') {
-          rebuildDeck(false);
-        } else {
-          step(1);
-          renderFilters();
-        }
-      }
-      return;
-    }
-    if (!ui.flipped && !e.target.closest('button')) {
-      flip();
-    }
-  });
-
-  prevBtn.addEventListener('click', () => step(-1));
-  nextBtn.addEventListener('click', () => step(1));
-  openDetailBtn.addEventListener('click', () => {
-    const pose = ui.deck[ui.idx];
-    if (pose) onOpenPose(pose.id);
-  });
-
-  document.getElementById('fc-reset-filters').addEventListener('click', () => {
-    ui.stage = 'all';
-    ui.mastery = 'all';
-    rebuildDeck(false);
-  });
-
-  function handleKeydown(e) {
-    if (e.key === ' ' || e.code === 'Space') {
-      e.preventDefault();
-      flip();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      step(1);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      step(-1);
-    }
-  }
-
-  rebuildDeck(false);
-
-  return {
-    render,
-    refreshCounts: () => {
-      renderFilters();
-      renderCard();
-    },
-    handleKeydown,
-  };
+  return { screen, action };
 }

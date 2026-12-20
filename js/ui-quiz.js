@@ -1,493 +1,374 @@
-import { POSES, STAGES, POSE_BY_ID, getPosesByStage } from './data/poses.js';
+import { POSE_BY_ID as poses } from './data/poses.js';
 import {
-  isPoseMastered,
-  setMastered,
-  saveProgress,
-  escapeHtml,
-  shuffleArray,
-} from './state.js';
+  skills,
+  tasks,
+  selectQuestions,
+  exam,
+  makeQuestion,
+  shuffle,
+  formSignature,
+  textOnly,
+  clue,
+  meaning,
+  flowLabel,
+  taskLabel,
+} from './catalog.js';
+import { score, results, passed, right, ratings } from './learning.js';
+import { start, finish, abandon, event } from './state.js';
+import {
+  $,
+  esc,
+  bi,
+  button,
+  empty,
+  selects,
+  stages,
+  photo,
+  pair,
+  meter,
+  focusAt,
+  notify,
+} from './ui.js';
 
-export function createQuizController({ state, onProgressChange, onOpenPose }) {
-  const ui = {
-    stage: 'all',
-    qtype: 'mixed', // 'mixed' | 'visual' | 'next' | 'meaning'
-    length: '10',
-    timerEnabled: false,
-    questions: [],
-    idx: 0,
-    score: 0,
-    streak: 0,
-    bestStreak: 0,
-    answered: false,
-    missedIds: [],
-    timerHandle: null,
-  };
-
-  const stageFiltersEl = document.getElementById('quiz-stage-filters');
-  const typeFiltersEl = document.getElementById('quiz-type-filters');
-  const lengthSelect = document.getElementById('quiz-length-select');
-  const timerToggle = document.getElementById('quiz-timer-toggle');
-  const restartBtn = document.getElementById('quiz-restart-btn');
-
-  const activeWrap = document.getElementById('quiz-active');
-  const summaryWrap = document.getElementById('quiz-summary');
-  const progressText = document.getElementById('quiz-progress-text');
-  const scoreText = document.getElementById('quiz-score-text');
-  const streakText = document.getElementById('quiz-streak-text');
-  const timerTrack = document.getElementById('quiz-timer-track');
-  const timerFill = document.getElementById('quiz-timer-fill');
-  const boardEl = document.getElementById('quiz-board');
-  const feedbackEl = document.getElementById('quiz-feedback');
-
-  function clearTimer() {
-    if (ui.timerHandle) {
-      clearInterval(ui.timerHandle);
-      ui.timerHandle = null;
-    }
-  }
-
-  function pickDistractors(correctPose, pool, count = 3) {
-    const candidates = pool.filter((p) => p.id !== correctPose.id);
-    const sameGroup = candidates.filter(
-      (p) => correctPose.variationGroup && p.variationGroup === correctPose.variationGroup
-    );
-    const sameStage = candidates.filter(
-      (p) => p.stage === correctPose.stage && !sameGroup.includes(p)
-    );
-    const others = candidates.filter((p) => p.stage !== correctPose.stage);
-
-    const picked = [];
-    for (const bucket of [shuffleArray(sameGroup), shuffleArray(sameStage), shuffleArray(others)]) {
-      for (const item of bucket) {
-        if (picked.length < count) picked.push(item);
-      }
-    }
-    return picked.slice(0, count);
-  }
-
-  function buildQuestion(pose, requestedType) {
-    let type = requestedType;
-    if (type === 'mixed') {
-      const types = pose.nextId ? ['visual', 'next', 'meaning'] : ['visual', 'meaning'];
-      type = types[Math.floor(Math.random() * types.length)];
-    }
-    if (type === 'next' && !pose.nextId) {
-      type = 'visual';
-    }
-
-    if (type === 'visual') {
-      const distractors = pickDistractors(pose, POSES, 3);
-      const options = shuffleArray([pose, ...distractors]).map((p) => ({
-        id: p.id,
-        title: p.name,
-        titleLtr: true,
-        sub: `${p.englishName} • ${p.hebrewMeaning}`,
-        isCorrect: p.id === pose.id,
-      }));
-      return {
-        type: 'visual',
-        targetPose: pose,
-        heading: 'איזו תנוחה מופיעה באיור?',
-        options,
-      };
-    }
-
-    if (type === 'next') {
-      const nextPose = POSE_BY_ID[pose.nextId];
-      const nearby = POSES.filter(
-        (p) => p.id !== nextPose.id && p.id !== pose.id && Math.abs(p.order - nextPose.order) <= 6
-      );
-      const fallbackPool = nearby.length >= 3 ? nearby : POSES.filter((p) => p.id !== pose.id);
-      const distractors = pickDistractors(nextPose, fallbackPool, 3);
-      const options = shuffleArray([nextPose, ...distractors]).map((p) => ({
-        id: p.id,
-        title: p.name,
-        titleLtr: true,
-        sub: `${p.englishName} • ${p.hebrewMeaning}`,
-        isCorrect: p.id === nextPose.id,
-      }));
-      return {
-        type: 'next',
-        targetPose: pose,
-        answerPose: nextPose,
-        heading: `איזו תנוחה מגיעה מיד אחרי ${pose.name} ברצף?`,
-        options,
-      };
-    }
-
-    const distinctPool = POSES.filter(
-      (p) => p.id !== pose.id && p.hebrewMeaning !== pose.hebrewMeaning && p.variationGroup !== pose.variationGroup
-    );
-    const distractors = pickDistractors(pose, distinctPool, 3);
-    const options = shuffleArray([pose, ...distractors]).map((p) => ({
-      id: p.id,
-      title: p.hebrewMeaning,
-      titleLtr: false,
-      sub: p.englishName,
-      subLtr: true,
-      isCorrect: p.id === pose.id,
+export const defaults = { stage: 'all', type: 'mixed', length: '5', timed: false };
+export function repeatQuestions(session) {
+  return session.questions
+    .filter((q) =>
+      session.events.some(
+        (e) =>
+          e.eventType === 'answer' &&
+          e.questionInstanceId === q.instance &&
+          (!right(e) || e.assisted) &&
+          e.result !== 'invalid',
+      ),
+    )
+    .map((q) => ({
+      ...q,
+      hinted: false,
+      flagged: false,
+      remaining: 8000,
+      options: shuffle(q.options),
+      retryOf: q.retryOf || q.instance,
     }));
-    return {
-      type: 'meaning',
-      targetPose: pose,
-      heading: 'מה משמעות שם התנוחה?',
-      options,
-    };
+}
+export function makeRound(options, stats, questions = null, mode = 'practice') {
+  const list = questions ?? selectQuestions(options, stats);
+  if (!list.length) return null;
+  return start(mode, list, { options: { ...options }, at: 0, remaining: 8000, stage: options.stage });
+}
+const answerFor = (d, q) =>
+  d.events.find((e) => e.eventType === 'answer' && e.questionInstanceId === q.instance);
+export function recordAnswer(d, id, result, assisted = false) {
+  const q = d.questions[d.at];
+  if (answerFor(d, q)) return false;
+  assisted = assisted || !!q.hinted;
+  if (id && !q.options.includes(id)) return false;
+  d.events.push(
+    event('answer', q, d, {
+      choiceId: id,
+      result: id ? (id === q.target ? 'correct' : 'wrong') : result,
+      assisted,
+    }),
+  );
+  return true;
+}
+export function quizController(app) {
+  const { state, save, render } = app;
+  let timer = null,
+    stamp = 0,
+    last = '',
+    settings = { ...defaults, ...state.draft?.options },
+    emptyState = false;
+  function pause() {
+    if (!timer) return;
+    clearInterval(timer);
+    timer = null;
+    if (state.draft) save();
   }
-
-  function startRound(customPoseList = null) {
-    clearTimer();
-    let pool = customPoseList ? [...customPoseList] : getPosesByStage(ui.stage);
-    if (ui.qtype === 'next') {
-      pool = pool.filter((p) => Boolean(p.nextId));
+  function reset() {
+    pause();
+    last = '';
+    emptyState = false;
+    settings = { ...defaults };
+  }
+  function begin(questions, mode = 'practice', config = defaults) {
+    if (
+      state.draft &&
+      (state.draft.events.length > 1 || state.draft.remaining < 8000) &&
+      !confirm('להחליף את הסבב השמור? התשובות שטרם הוגשו יימחקו.')
+    )
+      return;
+    pause();
+    abandon(state, state.draft);
+    settings = { ...config };
+    last = '';
+    state.draft = makeRound(config, app.stats(), questions, mode);
+    emptyState = !state.draft;
+    save();
+    app.go('quiz');
+  }
+  function renderSettings(d) {
+    const s = d?.options || settings;
+    return `<details class="box collapse" id="quiz-settings"><summary>הגדרות · ${stages[s.stage]} · ${skills[s.type] || (s.type === 'daily' ? 'תרגול קצר' : 'מעורב')} ${s.timed ? ' · 8 שנ׳' : ''}</summary>
+  <div class="actions">${selects('qstage', 'שלב', stages, s.stage)}${selects('qtype', 'שאלות', { mixed: 'מעורב', ...Object.fromEntries(Object.entries(skills).filter(([k]) => k !== 'sequence')) }, s.type)}
+   ${selects('qlength', 'אורך', { 5: '5 שאלות', 10: '10 שאלות', 20: '20 שאלות', all: 'כל המאגר המסונן' }, s.length)}
+   <label><input type="checkbox" id="timed" ${s.timed ? 'checked' : ''}> 8 שניות לשאלה</label>
+   ${button('restart', 'סבב חדש', '', 'primary')}</div><small>שינוי הגדרות נכנס לתוקף בהתחלת סבב חדש. שאלות סדר מתייחסות למגדיר החל מתנוחה 8. לספירות יש לבחור בברכות השמש.</small></details>`;
+  }
+  function screen() {
+    if (!state.draft && !last && !emptyState) {
+      state.draft = makeRound(settings, app.stats());
+      save();
     }
-    pool = shuffleArray(pool);
-    const maxLen = ui.length === 'all' || customPoseList ? pool.length : Math.min(Number(ui.length), pool.length);
-    const selected = pool.slice(0, maxLen);
-
-    ui.questions = selected.map((pose) => buildQuestion(pose, ui.qtype));
-    ui.idx = 0;
-    ui.score = 0;
-    ui.streak = 0;
-    ui.bestStreak = 0;
-    ui.answered = false;
-    ui.missedIds = [];
-
-    activeWrap.hidden = false;
-    summaryWrap.hidden = true;
-    renderFilters();
-    renderQuestion();
+    const d = state.draft;
+    const options = renderSettings(d);
+    if (!d) {
+      const s = state.sessions.find((s) => s.id === last);
+      if (!s)
+        return (
+          options + empty('אין שאלות בשילוב הזה', button('daily', 'תרגול קצר בכל השלבים', '', 'primary'))
+        );
+      const { total, hits, percent, corrections } = score(s.events);
+      const errors = repeatQuestions(s);
+      return `<div class="narrow">${options}<div class="box summary">
+    <div class="eyebrow">${s.mode === 'review' ? 'תרגול תיקון' : s.mode === 'exam' ? 'מבחן סיום' : 'סיכום החידון'}</div>
+    <h1>${s.mode === 'review' ? `${corrections} תיקונים מוצלחים` : total ? `${percent}% · ${hits} מתוך ${total}` : 'אין ציון'}</h1>
+    <p>${s.mode === 'exam' ? (passed(s.events) ? 'עמדת בסף הציון. תנאי הזמן והעצמאות נבדקים במסך הדרגות.' : 'נדרשות לפחות 18 הצלחות ו־4 בכל תחום.') : s.mode === 'review' ? 'התיקונים נשמרו בנפרד מהציון.' : 'הציון מבוסס על התשובה הראשונה ללא עזרה.'}</p>
+    <div class="actions">${errors.length ? button('retry', 'חזרה על טעויות · ' + errors.length, s.id, 'primary') : ''}${button('restart', 'סיבוב חדש')}${button('progress', 'ההתקדמות שלי')}</div>
+    ${s.questions
+      .map((q) => {
+        const answer = answerFor(s, q);
+        return `<div class="line answerrow"><span>${esc(taskLabel(q))}<small>תשובה · ${poses[q.target].commonNameHe} · ${bi(poses[q.target].name)}</small></span><strong>${answer?.assisted ? 'עם רמז · ' : ''}${results[answer?.result] || ''}</strong>${button('contact', q.flagged ? 'דיווח שסומן' : 'דיווח', q.itemId, 'quiet', `data-q="${q.key}"`)}</div>`;
+      })
+      .join('')}
+    </div></div>`;
+    }
+    const q = d.questions[d.at],
+      a = answerFor(d, q),
+      p = poses[q.itemId],
+      t = poses[q.target],
+      isExam = d.mode === 'exam';
+    const answered = d.events.filter((e) => e.eventType === 'answer').length;
+    const timed = d.options.timed && !a;
+    const streak = d.events
+      .filter((e) => e.eventType === 'answer')
+      .reverse()
+      .findIndex((e) => !right(e) || e.assisted);
+    const chain = streak < 0 ? answered : streak;
+    const prompt = {
+      meaning: 'מה משמעות השם?',
+      visual: 'איזו תנוחה מוצגת?',
+      next: 'מה מגיע מיד אחריה במגדיר?',
+      flow: 'איזו תנוחה מגיעה בספירה הזאת?',
+    }[q.skill];
+    const clueText = q.skill === 'visual' && textOnly.has(p.id);
+    const image = q.skill !== 'meaning' && !clueText && a?.result !== 'invalid';
+    const explanation =
+      q.skill === 'flow'
+        ? flowLabel(q.context)
+        : q.skill === 'next'
+          ? 'לפי סדר המגדיר'
+          : skills[q.skill];
+    const hidden = timed && !timer;
+    const rate = d.events.some(
+      (e) => e.eventType === 'self_rating' && e.questionInstanceId === q.instance,
+    );
+    return `<section id="view-quiz" class="narrow">
+    <div class="line"><h1 tabindex="-1" id="question-number">${isExam ? 'מבחן' : d.mode === 'review' ? 'תיקון' : 'שאלה'} ${d.at + 1} מתוך ${d.questions.length}</h1>
+    <span class="sub">${isExam ? 'תוצאות בסיום' : d.mode === 'review' ? 'ללא ניקוד' : 'נכון · ' + score(d.events).hits + (chain > 1 ? ' · רצף ' + chain : '')}</span></div>
+    ${meter(answered, d.questions.length)}
+    ${isExam ? '' : options}
+    ${timed ? `<div class="line clock"><progress id="timer" max="8000" value="${d.remaining}" aria-label="זמן שנותר"></progress>${button('clock', timer ? 'השהיה' : d.remaining === 8000 ? 'התחלה · 8 שניות' : 'המשך שעון', '', 'primary')}</div>` : ''}
+    ${hidden ? '<div class="box empty">השאלה תופיע עם הפעלת השעון. אפשר לעצור בכל רגע.</div>' : ''}
+    <div class="quizgrid ${hidden ? 'waiting' : ''}" id="quiz-board">
+    <div class="stimulus">${image ? photo(p, q.skill === 'visual' ? 'איור לזיהוי. ניתן לעבור לתיאור מילולי.' : p.commonNameHe) : ''}
+    ${clueText ? `<p>${esc(clue(p))}</p>` : ''}
+    ${q.skill === 'meaning' ? `<h2>${bi(p.name)}</h2>` : ['flow', 'next'].includes(q.skill) ? pair(p, state) : ''}
+    ${q.skill === 'visual' && !a && !clueText ? `<details class="alt"><summary>תיאור מילולי</summary>${esc(clue(p))}</details>` : ''}</div>
+    <div><span class="eyebrow">${explanation}</span><h2 id="question">${prompt}</h2>
+    ${q.hinted ? `<div class="call">רמז · ${q.skill === 'meaning' ? esc(meaning(t).slice(0, 9) + '…') : bi(t.name.slice(0, 5) + '…')}<small>השאלה לא תזכה בנקודה</small></div>` : ''}<div class="options">${q.options
+      .map((id, i) => {
+        const option = poses[id],
+          yes = a && !isExam && id === q.target,
+          no = a && !isExam && id === a.choiceId && !yes;
+        const label = q.skill === 'meaning' ? esc(meaning(option)) : bi(option.name);
+        return button(
+          'answer',
+          `<span class="number">${i + 1}</span><span>${label}${a && !isExam && q.skill !== 'meaning' ? `<small>${esc(option.commonNameHe)}</small>` : ''}</span>${yes ? ' ✓' : no ? ' ×' : ''}`,
+          id,
+          'option ' + (yes ? 'good' : no ? 'bad' : ''),
+          a || hidden ? 'disabled' : '',
+        );
+      })
+      .join('')}</div>
+    ${
+      a
+        ? `<div class="answerbox ${isExam ? '' : right(a) ? 'good' : 'bad'}" id="quiz-feedback" tabindex="-1" role="status">
+     ${
+       isExam
+         ? 'התשובה נשמרה'
+         : `<strong>${a.result === 'invalid' ? 'המדיה לא זמינה · השאלה לא תיספר' : right(a) ? (a.assisted ? 'נכון עם רמז' : 'נכון!') : results[a.result] + ' · התשובה הנכונה'}</strong> · ${t.commonNameHe} · ${bi(t.name)}
+     ${q.skill === 'meaning' ? '' : `<small>${q.skill === 'next' && t.id === 'paschimottanasana-d' ? 'ב־C האצבעות משולבות. ב־D יד אחת אוחזת בשורש כף היד השנייה.' : t.hebrewMeaning}</small>`}`
+     }
+     ${button('advance', answered === d.questions.length ? 'סיום והצגת תוצאות' : 'לשאלה הבאה ←', '', 'primary')}</div>
+     ${!isExam && !rate && a.result !== 'invalid' ? `<details class="collapse"><summary>כמה זכרתי לפני החשיפה?</summary>${ratings.map((r, i) => button('quiz-rate', i + ' · ' + r, i)).join('')}</details>` : ''}`
+        : `<div class="actions">${button('skip-final', 'לא יודע', '', 'quiet')}${!isExam && !q.hinted && d.mode !== 'review' ? button('hint', 'רמז ללא ניקוד', '', 'quiet') : ''}${d.questions.length - answered > 1 ? button('skip', 'דלג בינתיים', '', 'quiet') : ''}</div>`
+    }
+     </div></div>
+     <div class="actions">${isExam ? button('flag', q.flagged ? 'סומן לדיווח בסוף' : 'סימון לדיווח בסוף', '', 'quiet') : button('report-question', 'דיווח על השאלה', '', 'quiet')}
+     ${a && !isExam ? button('write', 'הערה לעצמי', q.target, 'quiet', `data-occ="${q.skill === 'flow' ? q.key : ''}"`) : ''}</div>
+    </section>`;
   }
-
-  function renderFilters() {
-    const stages = [
-      { id: 'all', label: `הכל (${POSES.length})` },
-      ...STAGES.map((s) => ({
-        id: s.id,
-        label: `${s.shortName} (${getPosesByStage(s.id).length})`,
-      })),
-    ];
-    stageFiltersEl.innerHTML = stages
-      .map(
-        (s) =>
-          `<button type="button" class="pill-btn ${ui.stage === s.id ? 'is-active' : ''}" data-quiz-stage="${s.id}">${escapeHtml(s.label)}</button>`
-      )
-      .join('');
-
-    typeFiltersEl.querySelectorAll('.pill-btn').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.qtype === ui.qtype);
-    });
-
-    timerToggle.textContent = `מצב מהיר (8 שנ׳): ${ui.timerEnabled ? 'פעיל' : 'כבוי'}`;
-    timerToggle.classList.toggle('is-active', ui.timerEnabled);
-    timerToggle.setAttribute('aria-pressed', String(ui.timerEnabled));
+  function answer(id, result) {
+    const d = state.draft;
+    if (!d || (d.options.timed && !timer && result !== 'invalid')) return;
+    if (!recordAnswer(d, id, result)) return;
+    pause();
+    save();
+    render();
+    focusAt('#quiz-feedback');
   }
-
-  function startQuestionTimer() {
-    clearTimer();
-    if (!ui.timerEnabled) {
-      timerTrack.hidden = true;
+  async function clock() {
+    if (timer) {
+      pause();
+      render();
       return;
     }
-    timerTrack.hidden = false;
-    const total = 8000;
-    const start = Date.now();
-    timerFill.style.width = '100%';
-    ui.timerHandle = setInterval(() => {
-      const elapsed = Date.now() - start;
-      const pct = Math.max(0, 100 - (elapsed / total) * 100);
-      timerFill.style.width = `${pct}%`;
-      if (elapsed >= total) {
-        clearTimer();
-        submitAnswer(-1);
+    const d = state.draft;
+    if (!d || !d.options.timed || answerFor(d, d.questions[d.at])) return;
+    const img = $('#quiz-board img');
+    if (img)
+      try {
+        await img.decode();
+      } catch {
+        if (img.isConnected) answer(null, 'invalid');
+        return;
       }
-    }, 80);
-  }
-
-  function renderQuestion() {
-    if (ui.idx >= ui.questions.length) {
-      renderSummary();
+    if (
+      d !== state.draft ||
+      answerFor(d, d.questions[d.at]) ||
+      timer ||
+      document.hidden ||
+      $('dialog[open]') ||
+      !$('#quiz-board')
+    )
       return;
-    }
-    const q = ui.questions[ui.idx];
-    const pose = q.targetPose;
-    ui.answered = false;
-
-    progressText.textContent = `שאלה ${ui.idx + 1} מתוך ${ui.questions.length}`;
-    scoreText.textContent = `ניקוד: ${ui.score}`;
-    streakText.textContent = ui.streak > 1 ? `רצף: ${ui.streak} 🔥` : `רצף: ${ui.streak}`;
-    feedbackEl.hidden = true;
-
-    let stimulusHtml = '';
-    if (q.type === 'visual') {
-      stimulusHtml = `
-        <div class="quiz-stimulus-card">
-          <div class="quiz-img-wrap">
-            <img src="${escapeHtml(pose.image)}" alt="תנוחת אשטנגה לזיהוי" width="560" height="420">
-            <span class="pose-num-badge">שלב: ${escapeHtml(pose.stageInfo.shortName)}</span>
-          </div>
-          <p style="font-size:0.84rem;color:var(--ink-muted)">שימו לב למנח הידיים, הרגליים, הפיתול והווריאציה.</p>
-        </div>`;
-    } else if (q.type === 'next') {
-      stimulusHtml = `
-        <div class="quiz-stimulus-card">
-          <div class="quiz-img-wrap">
-            <img src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.imageAlt)}" width="560" height="420">
-            <span class="pose-num-badge">#${pose.orderLabel}</span>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:2px">
-            <strong style="font-size:1.12rem" dir="ltr">${escapeHtml(pose.name)}</strong>
-            <span style="font-size:0.86rem;color:var(--ink-secondary)">${escapeHtml(pose.englishName)} • ${escapeHtml(pose.hebrewMeaning)}</span>
-          </div>
-        </div>`;
-    } else {
-      stimulusHtml = `
-        <div class="quiz-stimulus-card">
-          <div class="quiz-text-stimulus">
-            <span class="stage-badge stage-${pose.stage}" style="margin-block-end:10px">#${pose.orderLabel} • ${escapeHtml(pose.stageInfo.shortName)}</span>
-            <div class="fc-prompt-sanskrit" dir="ltr">${escapeHtml(pose.name)}</div>
-          </div>
-          <p style="font-size:0.84rem;color:var(--ink-muted)">בחרו את המשמעות המדויקת של שם התנוחה.</p>
-        </div>`;
-    }
-
-    const optionsHtml = q.options
-      .map(
-        (opt, i) => `
-        <button type="button" class="quiz-option" data-opt-idx="${i}">
-          <span class="quiz-option-num">${i + 1}</span>
-          <span class="quiz-option-main">
-            <span class="quiz-option-title" ${opt.titleLtr ? 'dir="ltr"' : ''}>${escapeHtml(opt.title)}</span>
-            ${opt.sub ? `<span class="quiz-option-sub" ${opt.subLtr ? 'dir="ltr"' : ''}>${escapeHtml(opt.sub)}</span>` : ''}
-          </span>
-        </button>`
-      )
-      .join('');
-
-    boardEl.innerHTML = `
-      ${stimulusHtml}
-      <div>
-        <h2 class="quiz-question-heading">${escapeHtml(q.heading)}</h2>
-        <div class="quiz-options-list" id="quiz-options-list">${optionsHtml}</div>
-      </div>
-    `;
-
-    startQuestionTimer();
+    stamp = performance.now();
+    timer = setInterval(() => {
+      const now = performance.now();
+      d.remaining = Math.max(0, d.remaining - (now - stamp));
+      stamp = now;
+      if ($('#timer')) $('#timer').value = d.remaining;
+      if (!d.remaining) answer(null, 'timeout');
+    }, 70);
+    render();
+    focusAt('#question-number');
   }
-
-  function submitAnswer(optIdx) {
-    if (ui.answered) return;
-    ui.answered = true;
-    clearTimer();
-
-    const q = ui.questions[ui.idx];
-    const chosen = optIdx >= 0 ? q.options[optIdx] : null;
-    const isCorrect = Boolean(chosen && chosen.isCorrect);
-    const focusPose = q.type === 'next' ? q.answerPose : q.targetPose;
-
-    if (isCorrect) {
-      ui.score += 1;
-      ui.streak += 1;
-      if (ui.streak > ui.bestStreak) ui.bestStreak = ui.streak;
-      setMastered(state, focusPose.id, true);
-    } else {
-      ui.streak = 0;
-      if (!ui.missedIds.includes(focusPose.id)) {
-        ui.missedIds.push(focusPose.id);
+  function action(a, v) {
+    const d = state.draft,
+      q = d?.questions[d.at];
+    switch (a) {
+      case 'daily':
+        begin(null, 'practice', { ...defaults, type: 'daily' });
+        break;
+      case 'restart':
+        begin(null, 'practice', {
+          stage: $('#qstage').value,
+          type: $('#qtype').value,
+          length: $('#qlength').value,
+          timed: $('#timed').checked,
+        });
+        break;
+      case 'practice-one': {
+        const skills = tasks['next:' + v] ? ['next', 'visual', 'meaning'] : ['visual', 'meaning'];
+        begin(skills.map((skill) => makeQuestion(tasks[skill + ':' + v])));
+        break;
       }
-    }
-
-    state.quizStats.totalAnswered += 1;
-    if (isCorrect) state.quizStats.totalCorrect += 1;
-    if (ui.bestStreak > state.quizStats.bestStreak) {
-      state.quizStats.bestStreak = ui.bestStreak;
-    }
-    saveProgress(state);
-    onProgressChange();
-
-    scoreText.textContent = `ניקוד: ${ui.score}`;
-    streakText.textContent = ui.streak > 1 ? `רצף: ${ui.streak} 🔥` : `רצף: ${ui.streak}`;
-
-    const buttons = boardEl.querySelectorAll('.quiz-option');
-    buttons.forEach((btn, i) => {
-      btn.disabled = true;
-      const opt = q.options[i];
-      if (opt.isCorrect) {
-        btn.classList.add('is-correct');
-      } else if (i === optIdx) {
-        btn.classList.add('is-wrong');
-      } else {
-        btn.classList.add('is-dimmed');
+      case 'retry': {
+        const s = state.sessions.find((s) => s.id === v);
+        if (s) begin(repeatQuestions(s), 'review');
+        break;
       }
-    });
-
-    const verdict =
-      optIdx === -1
-        ? `נגמר הזמן — התשובה הנכונה: ${focusPose.name}`
-        : isCorrect
-        ? `מדויק! ${focusPose.name}`
-        : `לא מדויק — התשובה הנכונה: ${focusPose.name}`;
-
-    const masteredNow = isPoseMastered(state, focusPose.id);
-    const nextLabel = ui.idx + 1 < ui.questions.length ? 'לשאלה הבאה ←' : 'לסיכום החידון ←';
-
-    feedbackEl.className = `quiz-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}`;
-    feedbackEl.hidden = false;
-    feedbackEl.innerHTML = `
-      <div class="quiz-feedback-head">
-        <div class="quiz-feedback-verdict">${escapeHtml(verdict)}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-sm ${masteredNow ? 'btn-success' : 'btn-ghost'}" id="quiz-toggle-mastery">
-            ${masteredNow ? 'נשלטת ✓' : 'סמן כנשלטת'}
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm" id="quiz-open-detail">כרטיס מלא</button>
-          <button type="button" class="btn btn-primary btn-sm" id="quiz-next-btn">${nextLabel}</button>
-        </div>
-      </div>
-      <div style="display:grid;gap:6px;font-size:0.9rem;color:var(--ink-secondary)">
-        <div><strong>משמעות:</strong> <span dir="ltr">${escapeHtml(focusPose.englishName)}</span> · ${escapeHtml(focusPose.hebrewMeaning)} — <span>${escapeHtml(focusPose.etymology)}</span></div>
-        ${focusPose.variationDiff ? `<div><strong>הבחנת הווריאציה:</strong> ${escapeHtml(focusPose.variationDiff)}</div>` : ''}
-        <div><strong>מיקום ברצף:</strong> #${focusPose.orderLabel} (${escapeHtml(focusPose.stageInfo.name)}) ${focusPose.nextName ? `• הבאה ברצף: <strong dir="ltr">${escapeHtml(focusPose.nextName)}</strong>` : '• סיום הסדרה'}</div>
-      </div>
-    `;
-
-    feedbackEl.querySelector('#quiz-next-btn').addEventListener('click', () => {
-      ui.idx += 1;
-      renderQuestion();
-    });
-
-    feedbackEl.querySelector('#quiz-open-detail').addEventListener('click', () => {
-      onOpenPose(focusPose.id);
-    });
-
-    feedbackEl.querySelector('#quiz-toggle-mastery').addEventListener('click', (e) => {
-      const nextState = !isPoseMastered(state, focusPose.id);
-      setMastered(state, focusPose.id, nextState);
-      onProgressChange();
-      e.currentTarget.textContent = nextState ? 'נשלטת ✓' : 'סמן כנשלטת';
-      e.currentTarget.className = `btn btn-sm ${nextState ? 'btn-success' : 'btn-ghost'}`;
-    });
-  }
-
-  function renderSummary() {
-    clearTimer();
-    activeWrap.hidden = true;
-    summaryWrap.hidden = false;
-
-    state.quizStats.rounds += 1;
-    saveProgress(state);
-
-    const total = ui.questions.length || 1;
-    const acc = Math.round((ui.score / total) * 100);
-    const headline =
-      acc >= 90
-        ? 'שליטה מרשימה בסדרה הראשונה!'
-        : acc >= 70
-        ? 'התקדמות נהדרת — הרצף מתחיל להיטמע!'
-        : 'סיבוב תרגול מצוין — חזרה ממוקדת על הטעויות תחזק את הזיכרון.';
-
-    const missedHtml = ui.missedIds.length
-      ? `
-        <h3 style="font-size:1rem;margin-block-start:16px">תנוחות שכדאי לחזור עליהן (לחצו לפרטים):</h3>
-        <div class="missed-list">
-          ${ui.missedIds
-            .map((id) => {
-              const p = POSE_BY_ID[id];
-              return `<button type="button" class="pill-btn" data-summary-pose="${p.id}" dir="ltr">#${p.orderLabel} ${escapeHtml(p.name)}</button>`;
-            })
-            .join('')}
-        </div>`
-      : `<p style="color:var(--success-ink);font-weight:600;margin-block:14px">ללא אף טעות בסיבוב זה! ✨</p>`;
-
-    summaryWrap.innerHTML = `
-      <span class="eyebrow">סיכום סיבוב</span>
-      <h2 class="mode-title">${headline}</h2>
-      <div class="summary-stats">
-        <div class="summary-stat-card">
-          <div class="summary-stat-val">${ui.score}/${ui.questions.length}</div>
-          <div class="summary-stat-label">ציון</div>
-        </div>
-        <div class="summary-stat-card">
-          <div class="summary-stat-val">${acc}%</div>
-          <div class="summary-stat-label">דיוק</div>
-        </div>
-        <div class="summary-stat-card">
-          <div class="summary-stat-val">${ui.bestStreak}</div>
-          <div class="summary-stat-label">רצף שיא</div>
-        </div>
-      </div>
-      ${missedHtml}
-      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-block-start:10px">
-        ${ui.missedIds.length ? `<button type="button" class="btn btn-warn" id="quiz-retry-missed">תרגל רק את הטעויות (${ui.missedIds.length})</button>` : ''}
-        <button type="button" class="btn btn-primary" id="quiz-new-round">התחל סיבוב חדש</button>
-      </div>
-    `;
-
-    summaryWrap.querySelectorAll('[data-summary-pose]').forEach((b) => {
-      b.addEventListener('click', () => onOpenPose(b.dataset.summaryPose));
-    });
-    summaryWrap.querySelector('#quiz-retry-missed')?.addEventListener('click', () => {
-      const missedPoses = ui.missedIds.map((id) => POSE_BY_ID[id]).filter(Boolean);
-      startRound(missedPoses);
-    });
-    summaryWrap.querySelector('#quiz-new-round').addEventListener('click', () => startRound());
-  }
-
-  stageFiltersEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-quiz-stage]');
-    if (!btn) return;
-    ui.stage = btn.dataset.quizStage;
-    startRound();
-  });
-
-  typeFiltersEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-qtype]');
-    if (!btn) return;
-    ui.qtype = btn.dataset.qtype;
-    startRound();
-  });
-
-  lengthSelect.addEventListener('change', () => {
-    ui.length = lengthSelect.value;
-    startRound();
-  });
-
-  timerToggle.addEventListener('click', () => {
-    ui.timerEnabled = !ui.timerEnabled;
-    renderFilters();
-    if (!ui.answered && !activeWrap.hidden) startQuestionTimer();
-  });
-
-  restartBtn.addEventListener('click', () => startRound());
-
-  boardEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-opt-idx]');
-    if (!btn || ui.answered) return;
-    submitAnswer(Number(btn.dataset.optIdx));
-  });
-
-  function handleKeydown(e) {
-    if (activeWrap.hidden) return;
-    if (!ui.answered && ['1', '2', '3', '4'].includes(e.key)) {
-      const idx = Number(e.key) - 1;
-      if (ui.questions[ui.idx]?.options[idx]) {
-        e.preventDefault();
-        submitAnswer(idx);
+      case 'exam': {
+        const qs = exam(
+          state.sessions.filter((s) => s.mode === 'exam').map((s) => formSignature(s.questions)),
+        );
+        if (qs.length) begin(qs, 'exam');
+        else notify('טרם נמצא טופס מתאים');
+        break;
       }
-    } else if (ui.answered && e.key === 'Enter') {
-      e.preventDefault();
-      ui.idx += 1;
-      renderQuestion();
+      case 'clock':
+        clock();
+        break;
+      case 'hint':
+        if (!q.hinted && !answerFor(d, q) && d.mode !== 'exam') {
+          q.hinted = true;
+          d.events.push(event('hint_used', q, d, { assisted: true }));
+          save();
+          render();
+          focusAt('.option');
+        }
+        break;
+      case 'answer':
+        answer(v);
+        break;
+      case 'skip-final':
+        answer(null, 'skip');
+        break;
+      case 'skip':
+      case 'advance': {
+        if (a === 'advance' && !answerFor(d, q)) break;
+        if (a === 'skip' && d.options.timed && !timer) break;
+        pause();
+        const i = d.questions.findIndex((candidate, i) => i > d.at && !answerFor(d, candidate));
+        const next = i >= 0 ? i : d.questions.findIndex((c) => !answerFor(d, c));
+        q.remaining = d.remaining;
+        if (next < 0) {
+          finish(state, d);
+          last = d.id;
+          state.draft = null;
+          app.update();
+        } else {
+          d.at = next;
+          d.remaining = d.questions[next].remaining ?? 8000;
+          save();
+        }
+        render();
+        window.scrollTo(0, 0);
+        focusAt('#question-number');
+        break;
+      }
+      case 'quiz-rate':
+        d.events.push(event('self_rating', q, d, { rating: Number(v) }));
+        save();
+        render();
+        focusAt('#quiz-feedback');
+        break;
+      case 'flag':
+        q.flagged = true;
+        save();
+        render();
+        notify('סומן לדיווח בסיכום');
+        break;
+      case 'report-question':
+        app.contact({
+          itemId: answerFor(d, q) ? q.itemId : null,
+          key: q.key,
+          instance: q.instance,
+          opaque: !answerFor(d, q),
+          num: d.at + 1,
+          kind: 'שאלה בחידון',
+        });
+        break;
     }
   }
-
-  renderFilters();
-
   return {
-    ensureStarted: () => {
-      if (ui.questions.length === 0) startRound();
-    },
-    pauseTimer: clearTimer,
-    handleKeydown,
+    screen,
+    action,
+    pause,
+    reset,
+    begin,
+    active: () => !!timer,
+    mediaError: () => answer(null, 'invalid'),
   };
 }
